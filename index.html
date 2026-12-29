@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>REHAB PRO — Clinical Movement &amp; Session Tracker (v7.14)</title>
+    <title>REHAB PRO — Clinical Movement &amp; Session Tracker (v7.15)</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;600;700&amp;display=swap" rel="stylesheet" />
@@ -41,7 +41,7 @@
         }
         @media print {
             body { background: #FFFFFF !important; }
-            .no-print, #landingPage, #licenseModal, #demoLimitModal, #apiModal, #toastContainer, #resetConfirmModal, .mobile-bottom-nav { display: none !important; }
+            .no-print, #landingPage, #licenseModal, #demoLimitModal, #apiModal, #termsModal, #toastContainer, #resetConfirmModal, .mobile-bottom-nav { display: none !important; }
             #workspacePage { display: block !important; }
             #page-eval { display: none !important; }
             #page-report, #page-taping, #page-photos { display: block !important; break-before: page; }
@@ -64,7 +64,7 @@
                     <div class="min-w-0">
                         <div class="flex items-center gap-2">
                             <span class="font-bold text-slate-900 text-base tracking-tight">REHAB PRO</span>
-                            <span class="text-[11px] font-mono-num font-semibold px-2 py-0.5 rounded-md bg-teal-50 text-teal-700 border border-teal-200/80">v7.14</span>
+                            <span class="text-[11px] font-mono-num font-semibold px-2 py-0.5 rounded-md bg-teal-50 text-teal-700 border border-teal-200/80">v7.15</span>
                             <span id="deviceModeBadge" class="hidden sm:inline-flex text-[11px] font-mono-num px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">DESKTOP</span>
                         </div>
                         <p class="text-[11px] text-slate-500 truncate">체험판 1회차 제한 · 유료 특수상황 AI 잠금 · 4·8·12주 회차별 운동</p>
@@ -74,6 +74,9 @@
                     <span id="landingLicenseBadge" class="hidden md:inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 border border-slate-200">
                         <span class="w-2 h-2 rounded-full bg-amber-500"></span><span>2일 무료체험</span>
                     </span>
+                    <button type="button" onclick="openTermsModal()" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 cursor-pointer">
+                        이용약관
+                    </button>
                     <a href="mailto:rehebpro@gmail.com?subject=%EB%A6%AC%ED%96%B5%ED%94%84%EB%A1%9C(REHAB%20PRO)%20%EB%AC%B8%EC%9D%98" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg border border-slate-300 bg-white text-slate-800 hover:bg-slate-50">
                         <i data-lucide="mail" class="w-3.5 h-3.5 text-teal-700"></i>문의 하기
                     </a>
@@ -105,14 +108,15 @@
                             <p class="text-xs text-slate-600 leading-relaxed">
                                 · 체험판은 리포트 1회차까지 제공되며 특수상황 AI는 유료 전용입니다.<br />
                                 · 라이선스 발급·등록 후 단순 변심 환불은 제한될 수 있습니다.<br />
-                                · 공유·무단 배포 시 키가 차단될 수 있습니다.
+                                · 공유·무단 배포·우회 시도 시 키가 차단될 수 있습니다.
                             </p>
+                            <button type="button" onclick="openTermsModal()" class="text-[11px] font-semibold text-teal-700 underline cursor-pointer">서비스 이용약관 전문 보기</button>
                         </div>
                         <div class="lux-card rounded-2xl p-4 space-y-1.5">
                             <div class="text-xs font-bold text-slate-900 flex items-center gap-1.5"><i data-lucide="mail" class="w-4 h-4 text-[#0F2942]"></i>도입·결제 문의</div>
                             <p class="text-xs text-slate-600 leading-relaxed">
                                 · 이메일: <strong>rehebpro@gmail.com</strong><br />
-                                · 센터/강사 다좌석 라이선스 및 홍보·판매 상담 가능<br />
+                                · 사업자등록번호: <span class="biz-reg-display font-mono-num text-slate-500">미입력 (발급 후 입력)</span><br />
                                 · 기기 변경 전 <strong>백업 파일</strong> 저장 권장
                             </p>
                             <div class="pt-1 flex items-center gap-2">
@@ -162,9 +166,15 @@
                                     <input id="landingCustomExpireDate" type="date" class="w-full px-2.5 py-1.5 text-xs font-mono-num rounded-xl border border-slate-300 bg-white" />
                                 </div>
                             </div>
+                            <label class="flex items-start gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-700 cursor-pointer">
+                                <input id="landingTermsAgreeCheck" type="checkbox" class="mt-0.5 rounded accent-[#0F2942]" />
+                                <span>
+                                    <button type="button" onclick="openTermsModal()" class="font-bold underline text-[#0F2942] cursor-pointer">서비스 이용약관</button> 및 비의료 고지·로컬 저장 한계·환불/차단 정책에 동의합니다.
+                                </span>
+                            </label>
                             <div class="pt-1 flex flex-col gap-2">
                                 <button type="submit" class="touch-btn w-full py-2.5 px-4 rounded-xl bg-[#0F2942] hover:bg-[#163A5C] text-white text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer">
-                                    <i data-lucide="check-circle-2" class="w-4 h-4 text-teal-400"></i><span>정품 라이선스 저장 후 시작</span>
+                                    <i data-lucide="check-circle-2" class="w-4 h-4 text-teal-400"></i><span>동의 기록 후 정품 라이선스 저장</span>
                                 </button>
                                 <button type="button" onclick="enterWorkspace('eval')" class="touch-btn w-full py-2.5 px-4 rounded-xl bg-[#0D9488] hover:bg-teal-700 text-white text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer">
                                     <i data-lucide="play-circle" class="w-4 h-4"></i><span>체험판(1회차 제한)으로 시작</span>
@@ -178,8 +188,14 @@
 
         <footer class="bg-white border-t border-slate-200 py-4">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-                <div>REHAB PRO · 문의: <a href="mailto:rehebpro@gmail.com" class="font-semibold text-slate-700 underline">rehebpro@gmail.com</a></div>
-                <div class="font-mono-num text-[11px] text-slate-400">v7.14 · Trial 1-Session Cap + Paid Special AI</div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <span>REHAB PRO · 문의: <a href="mailto:rehebpro@gmail.com" class="font-semibold text-slate-700 underline">rehebpro@gmail.com</a></span>
+                    <span>·</span>
+                    <span>사업자번호: <span class="biz-reg-display font-mono-num">미입력</span></span>
+                    <span>·</span>
+                    <button type="button" onclick="openTermsModal()" class="font-semibold text-slate-700 underline cursor-pointer">서비스 이용약관</button>
+                </div>
+                <div class="font-mono-num text-[11px] text-slate-400">v7.15 · Trial 1-Session Cap + Paid Special AI</div>
             </div>
         </footer>
     </div>
@@ -316,7 +332,7 @@
                 </div>
             </section>
 
-            <!-- PAGE 2: 상담 리포트 & 회차별 운동 & 특수상황 AI(유료 잠금) -->
+            <!-- PAGE 2 -->
             <section id="page-report" class="ws-page hidden space-y-5">
                 <div class="lux-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 no-print">
                     <div class="flex items-center gap-3 flex-wrap">
@@ -340,7 +356,6 @@
                     </div>
                 </div>
 
-                <!-- 특수상황 신체정보 입력 카드 (유료 전용 잠금) -->
                 <div class="lux-card rounded-2xl p-4 sm:p-5 space-y-3 no-print border-l-4 border-l-indigo-900 relative">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <div>
@@ -375,7 +390,6 @@
                     </div>
                 </div>
 
-                <!-- 회차 선택 바 -->
                 <div class="lux-card rounded-2xl p-4 space-y-3 no-print">
                     <div class="flex items-center justify-between gap-2 flex-wrap">
                         <div class="flex items-center gap-2">
@@ -393,7 +407,6 @@
                     <div id="sessionSelectorStrip" class="flex gap-1.5 overflow-x-auto pb-1 custom-scrollbar"></div>
                 </div>
 
-                <!-- 상담 요약 -->
                 <div class="lux-card rounded-2xl p-5 sm:p-6 space-y-5">
                     <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-4">
                         <div>
@@ -530,6 +543,34 @@
         </nav>
     </div>
 
+    <!-- TERMS OF SERVICE MODAL -->
+    <div id="termsModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl border border-slate-200 max-w-xl w-full p-6 shadow-xl space-y-4 max-h-[85vh] flex flex-col">
+            <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
+                <div>
+                    <span class="text-[11px] font-mono-num font-bold text-teal-700 uppercase">Terms of Service · v7.15</span>
+                    <h3 class="text-lg font-bold text-slate-900 mt-0.5">REHAB PRO 서비스 이용약관</h3>
+                </div>
+                <button type="button" onclick="closeTermsModal()" class="p-1 rounded-lg text-slate-400 cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <div class="overflow-y-auto custom-scrollbar text-xs text-slate-700 space-y-3 pr-1 leading-relaxed">
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+                    <div><strong>운영 문의:</strong> rehebpro@gmail.com</div>
+                    <div><strong>사업자등록번호:</strong> <span class="biz-reg-display font-mono-num text-slate-500">미입력 (발급 후 입력)</span></div>
+                </div>
+                <p><strong>제1조 (비의료·참고용 고지)</strong> 본 서비스는 운동·컨디셔닝 세션 기록 및 참고용 가이드 도구이며, 의학적 진단·치료·처방·재활 의료행위를 대체하지 않습니다. 통증 악화, 저림·마비·방사통, 급성 외상 시 전문 의료기관 진료를 우선해야 합니다.</p>
+                <p><strong>제2조 (데이터 저장 한계 및 백업 책임)</strong> 회원 정보, 회차 메모, 사진은 별도 중앙 서버가 아닌 이용자 기기/브라우저 저장소(localStorage·IndexedDB 등)에 보관됩니다. 브라우저 데이터 삭제, 기기 변경, 저장 용량 초과(사진 누적 시 축소 가능)에 대비한 정기적인 JSON 백업 파일 저장 책임은 이용자에게 있습니다.</p>
+                <p><strong>제3조 (BYOK AI 및 외부 전송 책임)</strong> 특수상황·소도구 AI 분석 기능 이용 시 입력 내용이 이용자가 등록한 외부 API(예: Google Gemini)로 전송될 수 있습니다. API 키 보안·과금·쿼터·약관 준수 및 대상자 동의·민감정보 최소화 책임은 이용자에게 있으며, AI 결과의 정확성·안전성을 보증하지 않습니다.</p>
+                <p><strong>제4조 (체험 제한 및 금지행위)</strong> 체험판은 리포트 1회차 제한 및 특수상황 AI 잠금이 적용됩니다. 키 공유·무단 복제·재배포·우회 시도는 제한될 수 있으며, 라이선스 발급·등록 후 단순 변심 환불은 제한될 수 있습니다.</p>
+                <p><strong>제5조 (면책 및 분쟁 대응)</strong> 법령이 허용하는 범위 내에서 외부 장애, 호스팅 변동, 이용자 귀책 사유로 인한 손해에 대한 책임이 제한됩니다. 정품 라이선스 저장 시 동의 시각·약관 버전이 기기에 기록됩니다.</p>
+            </div>
+            <div class="flex flex-wrap justify-end gap-2 pt-2 border-t border-slate-100">
+                <a href="mailto:rehebpro@gmail.com?subject=%EB%A6%AC%ED%96%B5%ED%94%84%EB%A1%9C%20%EC%95%BD%EA%B4%80%20%EB%AC%B8%EC%9D%98" class="px-3.5 py-2 text-xs font-semibold rounded-xl border border-slate-300 text-slate-700">문의 하기</a>
+                <button type="button" onclick="closeTermsModal()" class="px-4 py-2 text-xs font-semibold rounded-xl bg-[#0F2942] text-white cursor-pointer">확인</button>
+            </div>
+        </div>
+    </div>
+
     <!-- BYOK API MODAL -->
     <div id="apiModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-6 shadow-xl text-xs space-y-4">
@@ -600,14 +641,20 @@
                     </div>
                 </div>
                 <div id="modalCurrentLicenseInfo" class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-600"></div>
+                <label class="flex items-start gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-700 cursor-pointer">
+                    <input id="modalTermsAgreeCheck" type="checkbox" class="mt-0.5 rounded accent-[#0F2942]" />
+                    <span>
+                        <button type="button" onclick="openTermsModal()" class="font-bold underline text-[#0F2942] cursor-pointer">서비스 이용약관</button> 및 환불·차단 정책에 동의합니다.
+                    </span>
+                </label>
                 <div class="p-3 rounded-xl bg-amber-50/80 border border-amber-200 text-[11px] text-amber-900 leading-relaxed">
-                    문의: <strong>rehebpro@gmail.com</strong> · 체험판은 1회차 제한 및 특수상황 AI 잠금 적용. 업데이트 시 기존 유효 인증은 자동 유지됩니다.
+                    문의: <strong>rehebpro@gmail.com</strong> · 사업자번호: <span class="biz-reg-display font-mono-num">미입력</span> · 체험판은 1회차 제한 및 특수상황 AI 잠금 적용.
                 </div>
                 <div class="flex items-center justify-between pt-2">
                     <button type="button" onclick="clearSavedLicense()" class="px-3 py-2 rounded-xl border border-rose-200 text-rose-700 font-semibold cursor-pointer">인증 해제</button>
                     <div class="flex gap-2">
                         <button type="button" onclick="closeLicenseModal()" class="px-3.5 py-2 rounded-xl border border-slate-300 text-slate-700 font-semibold cursor-pointer">닫기</button>
-                        <button type="submit" class="px-4 py-2 rounded-xl bg-[#0F2942] text-white font-semibold cursor-pointer">인증 저장</button>
+                        <button type="submit" class="px-4 py-2 rounded-xl bg-[#0F2942] text-white font-semibold cursor-pointer">동의 기록 후 저장</button>
                     </div>
                 </div>
             </form>
@@ -639,7 +686,9 @@
 
     <script>
         const INQUIRY_EMAIL = 'rehebpro@gmail.com';
-        const TRIAL_MAX_SESSION_INDEX = 0; // 1회차(index 0)까지만 허용
+        const BUSINESS_REG_NO = ''; // 사업자등록번호 발급 후 입력 (예: '000-00-00000')
+        const TERMS_VERSION = 'v7.15-2026-12';
+        const TRIAL_MAX_SESSION_INDEX = 0;
 
         const TAPING_LIBRARY = [
             { id: 'neck-short', area: '목', category: 'SHORTENING', categoryLabel: '근육 단축 방지', badge: 'bg-amber-100 text-amber-800', title: '상부승모근 단축·거상 방지 테이핑', startPoint: '견봉 외측·어깨 위쪽 (앵커 0% 고정)', tension: '15~25% 저텐션', endPoint: '후두골 하부·목 옆선 (마감 0% 고정)', cue: '귀-어깨 거리 확보', caution: '저림 시 제거', videoUrl: 'https://www.youtube.com/results?search_query=upper+trapezius+kinesiology+taping' },
@@ -758,8 +807,9 @@
             LICENSE: 'rehab_pro_license_v7',
             LICENSE_MIRROR: 'rehab_pro_license_mirror_v7',
             LEGACY_LICENSES: ['rehab_pro_license_v6', 'rehab_pro_license_v5', 'rehab_pro_license', 'rehab_license'],
-            SUBJECTS: 'rehab_pro_subjects_v74',
-            ACTIVE_SUBJECT: 'rehab_pro_active_subject_v74',
+            TERMS_CONSENT: 'rehab_pro_terms_consent_v715',
+            SUBJECTS: 'rehab_pro_subjects_v75',
+            ACTIVE_SUBJECT: 'rehab_pro_active_subject_v75',
             DEMO_STARTED_AT: 'rehab_demo_started_at',
             BYOK_KEY: 'rehab_pro_byok_gemini_key_v1',
             BYOK_MODEL: 'rehab_pro_byok_gemini_model_v1'
@@ -768,6 +818,21 @@
         const DEFAULT_LICENSE_DAYS = 365;
 
         let currentPage = 'eval', currentRegionFilter = 'ALL', currentTapingCategory = 'ALL', currentTapingArea = 'ALL', pendingDeleteSubjectId = null, memoryLicenseCache = null;
+
+        function syncBusinessRegDisplay() {
+            const text = (BUSINESS_REG_NO || '').trim() || '미입력 (발급 후 입력)';
+            document.querySelectorAll('.biz-reg-display').forEach(el => { el.textContent = text; });
+        }
+        function openTermsModal() { document.getElementById('termsModal')?.classList.remove('hidden'); lucide.createIcons(); }
+        function closeTermsModal() { document.getElementById('termsModal')?.classList.add('hidden'); }
+        function recordTermsConsent(source) {
+            const rec = { agreed: true, version: TERMS_VERSION, source, agreedAt: new Date().toISOString() };
+            try { localStorage.setItem(STORAGE_KEYS.TERMS_CONSENT, JSON.stringify(rec)); } catch (_) {}
+            return rec;
+        }
+        function getTermsConsent() {
+            try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.TERMS_CONSENT) || 'null'); } catch (_) { return null; }
+        }
 
         function isPaidLicensed() { return Boolean(getLicenseValidity().valid); }
         function copyInquiryEmail() { navigator.clipboard?.writeText(INQUIRY_EMAIL).then(() => showToast(`${INQUIRY_EMAIL} 복사됨`, 'success')); }
@@ -806,10 +871,7 @@
         }
 
         async function runSpecialContextAiCare() {
-            if (!isPaidLicensed()) {
-                openExpiredNoticeModal(false, '특수상황·소도구 AI 분석은 유료 정품 인증 회원 전용입니다. 문의: rehebpro@gmail.com');
-                return;
-            }
+            if (!isPaidLicensed()) { openExpiredNoticeModal(false, '특수상황·소도구 AI 분석은 유료 정품 인증 회원 전용입니다. 문의: rehebpro@gmail.com'); return; }
             const s = getCurrentSubject(), ctx = s.specialContext || { scenario: '장시간 좌식·모니터 업무', props: '폼롤러, 마사지볼, 미니밴드', notes: '' }, byok = getByokConfig(), box = document.getElementById('specialAiResultBox');
             box.innerHTML = `<div class="text-indigo-900 font-semibold">특수상황 주·연관부위 및 소도구 프로토콜 분석 중...</div>`;
             if (!byok.key) { renderSpecialAiBox(buildLocalSpecialCare(s), ctx); showToast('BYOK 키 미설정으로 내장 엔진 결과를 표시했습니다.', 'info'); return; }
@@ -860,15 +922,40 @@
         function hydrateLicenseFromIndexedDB() { try { if (!('indexedDB' in window)) return; const req = indexedDB.open('rehab_pro_auth_db', 1); req.onupgradeneeded = () => req.result.createObjectStore('kv'); req.onsuccess = () => { const g = req.result.transaction('kv', 'readonly').objectStore('kv').get('license_v1'); g.onsuccess = () => { const raw = g.result; if (!raw || getLicenseData()) return; try { const p = JSON.parse(raw); if (isValidLicenseKeyInput(p?.key)) { memoryLicenseCache = p; localStorage.setItem(STORAGE_KEYS.LICENSE, raw); localStorage.setItem(STORAGE_KEYS.LICENSE_MIRROR, raw); syncAllLicenseUI(); } } catch (_) {} }; }; } catch (_) {} }
         function isValidLicenseKeyInput(k) { return typeof k === 'string' && /^[A-Z0-9][A-Z0-9_-]{5,39}$/.test(k.trim().toUpperCase()); }
         function inferDaysFromKey(k) { if (/-UNL(-|$)|-PERM(-|$)|-LIFE(-|$)/.test(k)) return null; const m = k.match(/-(\d{1,4})D(-|$)/); return m ? Math.max(1, parseInt(m[1], 10)) : DEFAULT_LICENSE_DAYS; }
-        function computeLicenseRecord(rawKey, orgName, planMode = 'AUTO', customExpireDate = '') { const cleanKey = (rawKey || '').trim().toUpperCase(), now = Date.now(); let expiresAt = null, days = null; if (customExpireDate) { const end = new Date(`${customExpireDate}T23:59:59.999`).getTime(); if (Number.isFinite(end)) { expiresAt = end; days = Math.max(1, Math.ceil((end - now) / 86400000)); } } else if (planMode === 'UNLIMITED') { expiresAt = null; days = null; } else if (planMode !== 'AUTO') { days = Math.max(1, parseInt(planMode, 10) || DEFAULT_LICENSE_DAYS); expiresAt = now + days * 86400000; } else { days = inferDaysFromKey(cleanKey); expiresAt = days === null ? null : now + days * 86400000; } return { key: cleanKey, org: (orgName || '').trim() || '임상·트레이닝 센터', activatedAt: new Date(now).toISOString(), days, expiresAt }; }
+        function computeLicenseRecord(rawKey, orgName, planMode = 'AUTO', customExpireDate = '', consent = null) { const cleanKey = (rawKey || '').trim().toUpperCase(), now = Date.now(); let expiresAt = null, days = null; if (customExpireDate) { const end = new Date(`${customExpireDate}T23:59:59.999`).getTime(); if (Number.isFinite(end)) { expiresAt = end; days = Math.max(1, Math.ceil((end - now) / 86400000)); } } else if (planMode === 'UNLIMITED') { expiresAt = null; days = null; } else if (planMode !== 'AUTO') { days = Math.max(1, parseInt(planMode, 10) || DEFAULT_LICENSE_DAYS); expiresAt = now + days * 86400000; } else { days = inferDaysFromKey(cleanKey); expiresAt = days === null ? null : now + days * 86400000; } return { key: cleanKey, org: (orgName || '').trim() || '임상·트레이닝 센터', activatedAt: new Date(now).toISOString(), days, expiresAt, consent }; }
         function getLicenseData() { const candidates = [localStorage.getItem(STORAGE_KEYS.LICENSE), localStorage.getItem(STORAGE_KEYS.LICENSE_MIRROR), ...STORAGE_KEYS.LEGACY_LICENSES.map(k => localStorage.getItem(k)), (window.name && window.name.startsWith('REHAB_LIC:')) ? window.name.slice('REHAB_LIC:'.length) : null].filter(Boolean); for (const raw of candidates) { try { const p = JSON.parse(raw); if (isValidLicenseKeyInput(p?.key)) { const n = { ...p, key: p.key.trim().toUpperCase() }; memoryLicenseCache = n; const ser = JSON.stringify(n); localStorage.setItem(STORAGE_KEYS.LICENSE, ser); localStorage.setItem(STORAGE_KEYS.LICENSE_MIRROR, ser); return n; } } catch (_) {} } return memoryLicenseCache; }
         function getLicenseValidity() { const lic = getLicenseData(); if (!lic) return { valid: false, expired: false, data: null, remainingDays: null }; if (lic.expiresAt === null || lic.expiresAt === undefined) return { valid: true, expired: false, data: lic, remainingDays: null }; const diff = Number(lic.expiresAt) - Date.now(); return diff <= 0 ? { valid: false, expired: true, data: lic, remainingDays: 0 } : { valid: true, expired: false, data: lic, remainingDays: Math.max(1, Math.ceil(diff / 86400000)) }; }
-        function saveLicense(key, orgName, planMode = 'AUTO', customExpireDate = '') { const cleanKey = (key || '').trim().toUpperCase(); if (!isValidLicenseKeyInput(cleanKey)) { showToast('라이선스 키 형식을 확인해 주세요.', 'error'); return false; } const rec = computeLicenseRecord(cleanKey, orgName, planMode, customExpireDate), ser = JSON.stringify(rec); memoryLicenseCache = rec; localStorage.setItem(STORAGE_KEYS.LICENSE, ser); localStorage.setItem(STORAGE_KEYS.LICENSE_MIRROR, ser); try { window.name = 'REHAB_LIC:' + ser; } catch (_) {} saveLicenseToIndexedDB(ser); syncAllLicenseUI(); showToast('정품 라이선스가 저장되었습니다.', 'success'); return true; }
+        function saveLicense(key, orgName, planMode = 'AUTO', customExpireDate = '', source = 'modal') {
+            const cleanKey = (key || '').trim().toUpperCase();
+            if (!isValidLicenseKeyInput(cleanKey)) { showToast('라이선스 키 형식을 확인해 주세요.', 'error'); return false; }
+            const consent = recordTermsConsent(source);
+            const rec = computeLicenseRecord(cleanKey, orgName, planMode, customExpireDate, consent), ser = JSON.stringify(rec);
+            memoryLicenseCache = rec; localStorage.setItem(STORAGE_KEYS.LICENSE, ser); localStorage.setItem(STORAGE_KEYS.LICENSE_MIRROR, ser);
+            try { window.name = 'REHAB_LIC:' + ser; } catch (_) {}
+            saveLicenseToIndexedDB(ser); syncAllLicenseUI(); showToast('약관 동의 기록 및 정품 라이선스가 저장되었습니다.', 'success'); return true;
+        }
         function clearSavedLicense() { memoryLicenseCache = null; localStorage.removeItem(STORAGE_KEYS.LICENSE); localStorage.removeItem(STORAGE_KEYS.LICENSE_MIRROR); STORAGE_KEYS.LEGACY_LICENSES.forEach(k => localStorage.removeItem(k)); try { if (window.name && window.name.startsWith('REHAB_LIC:')) window.name = ''; } catch (_) {} syncAllLicenseUI(); showToast('인증이 해제되었습니다.', 'info'); }
-        function handleLandingLicenseSubmit(e) { e.preventDefault(); if (saveLicense(document.getElementById('landingLicenseInput').value, document.getElementById('landingOrgInput').value, document.getElementById('landingPlanDaysSelect')?.value || 'AUTO', document.getElementById('landingCustomExpireDate')?.value || '')) enterWorkspace('eval'); }
-        function handleModalLicenseSubmit(e) { e.preventDefault(); if (saveLicense(document.getElementById('modalLicenseInput').value, document.getElementById('modalOrgInput').value, document.getElementById('modalPlanDaysSelect')?.value || 'AUTO', document.getElementById('modalCustomExpireDate')?.value || '')) closeLicenseModal(); }
+        function handleLandingLicenseSubmit(e) {
+            e.preventDefault();
+            if (!document.getElementById('landingTermsAgreeCheck')?.checked) { showToast('서비스 이용약관 및 정책 동의 체크가 필요합니다.', 'error'); return; }
+            if (saveLicense(document.getElementById('landingLicenseInput').value, document.getElementById('landingOrgInput').value, document.getElementById('landingPlanDaysSelect')?.value || 'AUTO', document.getElementById('landingCustomExpireDate')?.value || '', 'landing')) enterWorkspace('eval');
+        }
+        function handleModalLicenseSubmit(e) {
+            e.preventDefault();
+            if (!document.getElementById('modalTermsAgreeCheck')?.checked) { showToast('서비스 이용약관 및 정책 동의 체크가 필요합니다.', 'error'); return; }
+            if (saveLicense(document.getElementById('modalLicenseInput').value, document.getElementById('modalOrgInput').value, document.getElementById('modalPlanDaysSelect')?.value || 'AUTO', document.getElementById('modalCustomExpireDate')?.value || '', 'modal')) closeLicenseModal();
+        }
         function formatExpireText(lic) { return !lic ? '' : (lic.expiresAt === null || lic.expiresAt === undefined ? '무제한' : new Date(Number(lic.expiresAt)).toLocaleDateString('ko-KR')); }
-        function openLicenseModal() { const st = getLicenseValidity(), lic = st.data, demo = getDemoStatus(); document.getElementById('modalOrgInput').value = lic?.org || ''; document.getElementById('modalLicenseInput').value = lic?.key || ''; document.getElementById('modalCustomExpireDate').value = lic?.expiresAt ? new Date(Number(lic.expiresAt)).toISOString().slice(0, 10) : ''; document.getElementById('modalCurrentLicenseInfo').innerHTML = st.valid && lic ? `<strong class="text-emerald-700">● 정품 인증 유지 중</strong> · ${escapeHtml(lic.key)} · 만료 ${formatExpireText(lic)}` : st.expired && lic ? `<strong class="text-rose-700">● 기간 만료</strong> · ${escapeHtml(lic.key)}` : `<strong class="text-amber-700">● ${demo.expired ? '체험 종료' : '체험판 (1회차 제한 · AI 잠금)'}</strong>`; document.getElementById('licenseModal').classList.remove('hidden'); lucide.createIcons(); }
+        function openLicenseModal() {
+            const st = getLicenseValidity(), lic = st.data, demo = getDemoStatus(), consent = getTermsConsent();
+            document.getElementById('modalOrgInput').value = lic?.org || '';
+            document.getElementById('modalLicenseInput').value = lic?.key || '';
+            document.getElementById('modalCustomExpireDate').value = lic?.expiresAt ? new Date(Number(lic.expiresAt)).toISOString().slice(0, 10) : '';
+            document.getElementById('modalTermsAgreeCheck').checked = Boolean(consent?.agreed);
+            const consentTxt = consent?.agreedAt ? ` · 약관동의 ${new Date(consent.agreedAt).toLocaleDateString('ko-KR')}` : '';
+            document.getElementById('modalCurrentLicenseInfo').innerHTML = st.valid && lic ? `<strong class="text-emerald-700">● 정품 인증 유지 중</strong> · ${escapeHtml(lic.key)} · 만료 ${formatExpireText(lic)}${consentTxt}` : st.expired && lic ? `<strong class="text-rose-700">● 기간 만료</strong> · ${escapeHtml(lic.key)}` : `<strong class="text-amber-700">● ${demo.expired ? '체험 종료' : '체험판 (1회차 제한 · AI 잠금)'}</strong>`;
+            document.getElementById('licenseModal').classList.remove('hidden'); lucide.createIcons();
+        }
         function closeLicenseModal() { document.getElementById('licenseModal').classList.add('hidden'); }
         function openExpiredNoticeModal(isExp, customDesc = '') { document.getElementById('demoLimitTitle').innerText = isExp ? '라이선스 이용 기간이 만료되었습니다' : '유료 정품 인증이 필요한 기능입니다'; if (customDesc) document.getElementById('demoLimitDesc').innerText = customDesc; document.getElementById('demoLimitModal').classList.remove('hidden'); }
         function closeDemoLimitModal() { document.getElementById('demoLimitModal').classList.add('hidden'); }
@@ -876,12 +963,12 @@
         function ensureDemoStartTimestamp() { let s = getDemoStartTimestamp(); if (!s) { s = Date.now(); localStorage.setItem(STORAGE_KEYS.DEMO_STARTED_AT, String(s)); } syncDemoBannerUI(); return s; }
         function getDemoStatus() { const s = getDemoStartTimestamp(); if (!s) return { active: false, expired: false, remainingHours: 48 }; const diff = (s + FREE_DEMO_DURATION_MS) - Date.now(); return diff <= 0 ? { active: false, expired: true, remainingHours: 0 } : { active: true, expired: false, remainingHours: Math.max(1, Math.ceil(diff / 3600000)) }; }
         function syncDemoBannerUI() { const st = getLicenseValidity(), demo = getDemoStatus(), b = document.getElementById('workspaceDemoBanner'), t = document.getElementById('workspaceDemoText'); if (st.valid) { b?.classList.add('hidden'); return; } b?.classList.remove('hidden'); if (t) t.innerText = st.expired ? `라이선스(${st.data?.key || ''})가 만료되었습니다.` : demo.active ? `체험판 (약 ${demo.remainingHours}시간 남음) · 리포트 1회차 제한 · 특수상황 AI 잠금` : '체험판 모드: 리포트 1회차까지만 이용 가능하며 특수상황 AI는 유료 전용입니다.'; }
-        function syncAllLicenseUI() { const st = getLicenseValidity(), demo = getDemoStatus(), badge = document.getElementById('landingLicenseBadge'), title = document.getElementById('landingAuthStatusTitle'), org = document.getElementById('headerOrgLabel'), pill = document.getElementById('workspaceLicensePill'); if (st.valid && st.data) { const rem = st.remainingDays === null ? '무제한' : `${st.remainingDays}일 남음`; if (badge) badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span>정품 인증 (${rem})</span>`; if (title) title.innerText = `라이선스 활성화됨 · ${st.data.org} (${rem})`; if (org) org.innerText = `${st.data.org} (${rem})`; if (pill) pill.innerText = `PRO · ${rem}`; } else { if (badge) badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500"></span><span>${demo.expired ? '체험 종료' : '체험(1회차)'}</span>`; if (title) title.innerText = demo.expired ? '2일 무료체험 종료' : '현재 체험/미인증 상태 (1회차 제한 · AI 잠금)'; if (org) org.innerText = '체험판'; if (pill) pill.innerText = '체험(1회차)'; } syncDemoBannerUI(); syncAiStatusBadge(); }
+        function syncAllLicenseUI() { syncBusinessRegDisplay(); const st = getLicenseValidity(), demo = getDemoStatus(), badge = document.getElementById('landingLicenseBadge'), title = document.getElementById('landingAuthStatusTitle'), org = document.getElementById('headerOrgLabel'), pill = document.getElementById('workspaceLicensePill'); if (st.valid && st.data) { const rem = st.remainingDays === null ? '무제한' : `${st.remainingDays}일 남음`; if (badge) badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span>정품 인증 (${rem})</span>`; if (title) title.innerText = `라이선스 활성화됨 · ${st.data.org} (${rem})`; if (org) org.innerText = `${st.data.org} (${rem})`; if (pill) pill.innerText = `PRO · ${rem}`; } else { if (badge) badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500"></span><span>${demo.expired ? '체험 종료' : '체험(1회차)'}</span>`; if (title) title.innerText = demo.expired ? '2일 무료체험 종료' : '현재 체험/미인증 상태 (1회차 제한 · AI 잠금)'; if (org) org.innerText = '체험판'; if (pill) pill.innerText = '체험(1회차)'; } syncDemoBannerUI(); syncAiStatusBadge(); }
 
-        function buildBackupPayload() { return JSON.stringify({ app: 'REHAB_PRO', version: '7.14', exportedAt: new Date().toISOString(), license: getLicenseData(), subjects: loadSubjects() }, null, 2); }
+        function buildBackupPayload() { return JSON.stringify({ app: 'REHAB_PRO', version: '7.15', businessRegNo: BUSINESS_REG_NO || '', termsConsent: getTermsConsent(), exportedAt: new Date().toISOString(), license: getLicenseData(), subjects: loadSubjects() }, null, 2); }
         function downloadBackupFile() { const blob = new Blob([buildBackupPayload()], { type: 'application/json;charset=utf-8' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `rehab-pro-backup-${new Date().toISOString().slice(0, 10)}.json`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000); showToast('백업 파일이 다운로드되었습니다.', 'success'); }
         function triggerDirectRestore() { document.getElementById('directRestoreFileInput').click(); }
-        function handleDirectRestoreFile(e) { const f = e.target.files?.[0]; if (!f) return; const reader = new FileReader(); reader.onload = ev => { try { const parsed = JSON.parse(ev.target?.result || ''); const list = Array.isArray(parsed) ? parsed : parsed?.subjects; if (!Array.isArray(list) || !list.length) throw new Error(); saveSubjects(list); setActiveSubjectId(list[0].id); if (parsed?.license && isValidLicenseKeyInput(parsed.license.key)) { const ser = JSON.stringify({ ...parsed.license, key: parsed.license.key.trim().toUpperCase() }); memoryLicenseCache = JSON.parse(ser); localStorage.setItem(STORAGE_KEYS.LICENSE, ser); localStorage.setItem(STORAGE_KEYS.LICENSE_MIRROR, ser); saveLicenseToIndexedDB(ser); } syncWorkspaceUI(); showToast('백업 파일이 복원되었습니다.', 'success'); } catch (_) { showToast('올바른 백업 파일이 아닙니다.', 'error'); } }; reader.readAsText(f); e.target.value = ''; }
+        function handleDirectRestoreFile(e) { const f = e.target.files?.[0]; if (!f) return; const reader = new FileReader(); reader.onload = ev => { try { const parsed = JSON.parse(ev.target?.result || ''); const list = Array.isArray(parsed) ? parsed : parsed?.subjects; if (!Array.isArray(list) || !list.length) throw new Error(); saveSubjects(list); setActiveSubjectId(list[0].id); if (parsed?.termsConsent?.agreed) localStorage.setItem(STORAGE_KEYS.TERMS_CONSENT, JSON.stringify(parsed.termsConsent)); if (parsed?.license && isValidLicenseKeyInput(parsed.license.key)) { const ser = JSON.stringify({ ...parsed.license, key: parsed.license.key.trim().toUpperCase() }); memoryLicenseCache = JSON.parse(ser); localStorage.setItem(STORAGE_KEYS.LICENSE, ser); localStorage.setItem(STORAGE_KEYS.LICENSE_MIRROR, ser); saveLicenseToIndexedDB(ser); } syncWorkspaceUI(); showToast('백업 파일이 복원되었습니다.', 'success'); } catch (_) { showToast('올바른 백업 파일이 아닙니다.', 'error'); } }; reader.readAsText(f); e.target.value = ''; }
 
         function createDefaultScores(v = 2) { const o = {}; ASSESSMENT_ITEMS.forEach(i => o[i.id] = v); return o; }
         function buildSessionsForPlan(weeks, subj) {
@@ -924,10 +1011,7 @@
 
         function selectSessionIndex(i) {
             const target = Math.max(0, Number(i) || 0);
-            if (!isPaidLicensed() && target > TRIAL_MAX_SESSION_INDEX) {
-                openExpiredNoticeModal(false, '체험판에서는 리포트 1회차까지만 열람할 수 있습니다. 2회차 이상은 정품 인증 후 이용하세요. 문의: rehebpro@gmail.com');
-                return;
-            }
+            if (!isPaidLicensed() && target > TRIAL_MAX_SESSION_INDEX) { openExpiredNoticeModal(false, '체험판에서는 리포트 1회차까지만 열람할 수 있습니다. 2회차 이상은 정품 인증 후 이용하세요. 문의: rehebpro@gmail.com'); return; }
             const list = loadSubjects(), idx = list.findIndex(s => s.id === getActiveSubjectId()); if (idx === -1) return;
             const s = ensureSubjectSessions(list[idx]);
             s.currentSessionIndex = Math.min(s.sessions.length - 1, target);
@@ -1015,7 +1099,7 @@
         function backToLanding() { document.getElementById('workspacePage').classList.add('hidden'); document.getElementById('landingPage').classList.remove('hidden'); syncAllLicenseUI(); lucide.createIcons(); }
         function printClinicalReport() { toggleAllGuides(true); renderClinicalReport(true); window.print(); }
 
-        document.addEventListener('DOMContentLoaded', () => { detectDeviceMode(); window.addEventListener('resize', detectDeviceMode); loadSubjects(); getLicenseData(); hydrateLicenseFromIndexedDB(); syncAllLicenseUI(); lucide.createIcons(); setInterval(syncAllLicenseUI, 60000); });
+        document.addEventListener('DOMContentLoaded', () => { detectDeviceMode(); window.addEventListener('resize', detectDeviceMode); syncBusinessRegDisplay(); const c = getTermsConsent(); if (c?.agreed && document.getElementById('landingTermsAgreeCheck')) document.getElementById('landingTermsAgreeCheck').checked = true; loadSubjects(); getLicenseData(); hydrateLicenseFromIndexedDB(); syncAllLicenseUI(); lucide.createIcons(); setInterval(syncAllLicenseUI, 60000); });
     </script>
 </body>
 </html>
