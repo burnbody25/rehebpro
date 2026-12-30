@@ -3,1051 +3,297 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>REHAB PRO — Clinical Movement &amp; Session Tracker (v7.16)</title>
+    <title>REHAB PRO — Clinical Movement &amp; Session Tracker (v7.18)</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;600;700&amp;display=swap" rel="stylesheet" />
     <style>
-        :root {
-            --navy: #0F2942;
-            --navy-hover: #163A5C;
-            --teal: #0D9488;
-            --surface: #FFFFFF;
-            --bg: #F6F8FB;
-            --border: #E2E8F0;
-        }
-        body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            background-color: var(--bg);
-            color: #0F172A;
-            -webkit-font-smoothing: antialiased;
-        }
+        :root { --navy: #0F2942; --navy-hover: #163A5C; --teal: #0D9488; --surface: #FFFFFF; --bg: #F6F8FB; --border: #E2E8F0; }
+        body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; background: var(--bg); color: #0F172A; }
         .font-mono-num { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
-        .lux-card {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px -20px rgba(15, 23, 42, 0.25);
-        }
-        .lux-subpanel { background: #F8FAFC; border: 1px solid var(--border); }
-        .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
-        .custom-scrollbar::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
-        .page-tab-btn.is-active { background: var(--navy); color: #FFFFFF; border-color: var(--navy); }
-        .touch-btn { min-height: 42px; }
-        .mobile-bottom-nav { display: none; }
-
-        @media (max-width: 767px) {
-            #workspacePage main { padding-bottom: 84px !important; }
-            .mobile-bottom-nav { display: flex !important; }
-        }
-        @media print {
-            body { background: #FFFFFF !important; }
-            .no-print, #landingPage, #licenseModal, #demoLimitModal, #apiModal, #termsModal, #toastContainer, #resetConfirmModal, .mobile-bottom-nav { display: none !important; }
-            #workspacePage { display: block !important; }
-            #page-eval { display: none !important; }
-            #page-report, #page-taping, #page-photos { display: block !important; break-before: page; }
-            .lux-card, .lux-subpanel { box-shadow: none !important; border-color: #CBD5E1 !important; }
-        }
+        .lux-card { background: var(--surface); border: 1px solid var(--border); box-shadow: 0 1px 2px rgba(15,23,42,.04), 0 8px 24px -20px rgba(15,23,42,.25); }
+        .page-tab-btn.is-active { background: var(--navy); color: #fff; border-color: var(--navy); }
+        @media print { .no-print { display: none !important; } #workspacePage { display: block !important; } .ws-page { display: block !important; break-before: page; } }
     </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
-    <input type="file" id="directRestoreFileInput" accept=".json,application/json" onchange="handleDirectRestoreFile(event)" class="hidden" />
-    <input type="file" id="sessionPhotoFileInput" accept="image/*" capture="environment" onchange="handleSessionPhotoUpload(event)" class="hidden" />
     <div id="toastContainer" class="fixed top-4 right-4 z-[140] flex flex-col gap-2 pointer-events-none"></div>
 
-    <!-- LANDING PAGE -->
+    <!-- LANDING -->
     <div id="landingPage" class="min-h-screen flex flex-col justify-between">
-        <header class="bg-white/95 backdrop-blur border-b border-slate-200 sticky top-0 z-30">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
-                <div class="flex items-center gap-3 min-w-0">
-                    <div class="w-9 h-9 rounded-xl bg-[#0F2942] text-white font-bold text-sm flex items-center justify-center shrink-0">RP</div>
-                    <div class="min-w-0">
-                        <div class="flex items-center gap-2">
-                            <span class="font-bold text-slate-900 text-base tracking-tight">REHAB PRO</span>
-                            <span class="text-[11px] font-mono-num font-semibold px-2 py-0.5 rounded-md bg-teal-50 text-teal-700 border border-teal-200/80">v7.16</span>
-                            <span id="deviceModeBadge" class="hidden sm:inline-flex text-[11px] font-mono-num px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">DESKTOP</span>
-                        </div>
-                        <p class="text-[11px] text-slate-500 truncate">체험판 1회차 제한 · 유료 특수상황 AI 잠금 · 평가 기반 테이핑 추천</p>
+        <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-[#0F2942] text-white font-bold text-sm flex items-center justify-center">RP</div>
+                    <div>
+                        <span class="font-bold text-slate-900 text-base">REHAB PRO</span>
+                        <span class="ml-2 text-[11px] font-mono-num font-semibold px-2 py-0.5 rounded bg-teal-50 text-teal-700 border border-teal-200">v7.18</span>
                     </div>
                 </div>
-                <div class="flex items-center gap-2 shrink-0">
-                    <span id="landingLicenseBadge" class="hidden md:inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 border border-slate-200">
-                        <span class="w-2 h-2 rounded-full bg-amber-500"></span><span>2일 무료체험</span>
-                    </span>
-                    <button type="button" onclick="openTermsModal()" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 cursor-pointer">
-                        이용약관
-                    </button>
-                    <a href="mailto:rehebpro@gmail.com?subject=%EB%A6%AC%ED%96%B5%ED%94%84%EB%A1%9C(REHAB%20PRO)%20%EB%AC%B8%EC%9D%98" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg border border-slate-300 bg-white text-slate-800 hover:bg-slate-50">
-                        <i data-lucide="mail" class="w-3.5 h-3.5 text-teal-700"></i>문의 하기
-                    </a>
-                    <button type="button" onclick="openApiModal()" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg border border-teal-200 bg-teal-50 text-teal-800 hover:bg-teal-100 cursor-pointer">
-                        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>BYOK AI 설정
-                    </button>
-                    <button type="button" onclick="enterWorkspace('eval')" class="px-4 py-2 text-xs font-semibold rounded-lg bg-[#0F2942] hover:bg-[#163A5C] text-white cursor-pointer">상담 시작</button>
-                </div>
+                <button type="button" onclick="enterWorkspace('eval')" class="px-4 py-2 text-xs font-semibold rounded-lg bg-[#0F2942] hover:bg-[#163A5C] text-white cursor-pointer">상담 시작</button>
             </div>
         </header>
 
-        <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-14 flex-1 w-full">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
-                <div class="lg:col-span-7 space-y-6">
-                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-50 border border-teal-200/80 text-teal-800 text-xs font-medium">
-                        <i data-lucide="shield-check" class="w-3.5 h-3.5 text-teal-600"></i>
-                        <span>체험판: 리포트 1회차 제한 · 정품: 전 회차 + 특수상황·소도구 AI + 맞춤 테이핑 추천</span>
-                    </div>
-                    <h1 class="text-3xl sm:text-4xl lg:text-[42px] font-extrabold text-slate-900 tracking-tight leading-[1.18]">
-                        회차별 맞춤 운동과<br />
-                        <span class="text-[#0D9488]">진단·특수상황 연동 테이핑 추천</span>
-                    </h1>
-                    <p class="text-slate-600 text-sm sm:text-base leading-relaxed max-w-2xl">
-                        20항목 기능평가 점수(0~3점, 총 60점)와 통증(NRS)·특이사항을 분석해 <strong>맞춤 테이핑 후보(단축 방지·텐션 유지·통증 완화)</strong>와 회차별 운동을 자동 연결합니다. 도입·라이선스 문의는 <strong class="text-slate-900">rehebpro@gmail.com</strong>으로 보내주세요.
-                    </p>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                        <div class="lux-card rounded-2xl p-4 space-y-1.5">
-                            <div class="text-xs font-bold text-slate-900 flex items-center gap-1.5"><i data-lucide="file-check-2" class="w-4 h-4 text-teal-700"></i>환불 및 이용·차단 정책</div>
-                            <p class="text-xs text-slate-600 leading-relaxed">
-                                · 체험판은 리포트 1회차까지 제공되며 특수상황 AI는 유료 전용입니다.<br />
-                                · 라이선스 발급·등록 후 단순 변심 환불은 제한될 수 있습니다.<br />
-                                · 공유·무단 배포·우회 시도 시 키가 차단될 수 있습니다.
-                            </p>
-                            <button type="button" onclick="openTermsModal()" class="text-[11px] font-semibold text-teal-700 underline cursor-pointer">서비스 이용약관 전문 보기</button>
-                        </div>
-                        <div class="lux-card rounded-2xl p-4 space-y-1.5">
-                            <div class="text-xs font-bold text-slate-900 flex items-center gap-1.5"><i data-lucide="mail" class="w-4 h-4 text-[#0F2942]"></i>도입·결제 문의</div>
-                            <p class="text-xs text-slate-600 leading-relaxed">
-                                · 이메일: <strong>rehebpro@gmail.com</strong><br />
-                                · 사업자등록번호: <span class="biz-reg-display font-mono-num text-slate-500">미입력 (발급 후 입력)</span><br />
-                                · 기기 변경 전 <strong>백업 파일</strong> 저장 권장
-                            </p>
-                            <div class="pt-1 flex items-center gap-2">
-                                <a href="mailto:rehebpro@gmail.com?subject=%EB%A6%AC%ED%96%B5%ED%94%84%EB%A1%9C%20%EB%9D%BC%EC%9D%B4%EC%84%A0%EC%8A%A4%20%EB%AC%B8%EC%9D%98" class="px-3 py-1.5 rounded-lg bg-[#0F2942] text-white text-[11px] font-semibold">이메일 문의 열기</a>
-                                <button type="button" onclick="copyInquiryEmail()" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-slate-700 text-[11px] font-semibold cursor-pointer">주소 복사</button>
-                            </div>
-                        </div>
-                    </div>
+        <main class="max-w-5xl mx-auto px-4 sm:px-6 py-10 flex-1 w-full space-y-6">
+            <div class="lux-card rounded-2xl p-6 sm:p-8 space-y-4">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-50 border border-teal-200 text-teal-800 text-xs font-semibold">
+                    18종 테이핑 전수 영상 일치화 · 쉬운 현장 용어 · 공통 안전 기준 반영
                 </div>
-
-                <div class="lg:col-span-5">
-                    <div class="lux-card rounded-2xl p-6 space-y-4">
-                        <div class="flex items-start justify-between gap-3 pb-3 border-b border-slate-100">
-                            <div>
-                                <span class="text-[11px] font-mono-num uppercase font-semibold text-teal-700 bg-teal-50 px-2 py-0.5 rounded">Access &amp; License</span>
-                                <h2 class="text-lg font-bold text-slate-900 mt-1.5">정품 인증 및 시작</h2>
-                                <p class="text-xs text-slate-500 mt-0.5">정품 키 입력 시 전 회차 및 특수상황 AI가 잠금 해제됩니다.</p>
-                            </div>
-                            <div class="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center text-slate-700 shrink-0"><i data-lucide="key-round" class="w-5 h-5"></i></div>
-                        </div>
-                        <div id="landingAuthStatusBox" class="p-3 rounded-xl bg-amber-50/80 border border-amber-200/80 text-xs text-amber-900">
-                            <p class="font-semibold" id="landingAuthStatusTitle">현재 체험/미인증 상태 (1회차 제한 · AI 잠금)</p>
-                            <p class="text-amber-800/90 mt-0.5">기존 정품 인증 회원은 업데이트 후에도 자동으로 유지됩니다.</p>
-                        </div>
-                        <form onsubmit="handleLandingLicenseSubmit(event)" class="space-y-3">
-                            <div>
-                                <label for="landingOrgInput" class="block text-xs font-semibold text-slate-700 mb-1">센터 / 강사명 (선택)</label>
-                                <input id="landingOrgInput" type="text" placeholder="예: 번바디 피트니스 &amp; 교정운동센터" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 bg-white" />
-                            </div>
-                            <div>
-                                <label for="landingLicenseInput" class="block text-xs font-semibold text-slate-700 mb-1">라이선스 키 (결제 후 입력)</label>
-                                <input id="landingLicenseInput" type="text" placeholder="예: REHAB-30D-XXXX-0001" class="w-full px-3.5 py-2 text-sm font-mono-num uppercase rounded-xl border border-slate-300 bg-white" />
-                            </div>
-                            <div class="grid grid-cols-2 gap-2.5">
-                                <div>
-                                    <label for="landingPlanDaysSelect" class="block text-[11px] font-semibold text-slate-700 mb-1">이용 기간</label>
-                                    <select id="landingPlanDaysSelect" class="w-full px-2.5 py-2 text-xs rounded-xl border border-slate-300 bg-white">
-                                        <option value="AUTO">코드 규칙/기본값 (365일)</option>
-                                        <option value="30">30일 이용권</option>
-                                        <option value="90">90일 이용권</option>
-                                        <option value="365">365일 이용권</option>
-                                        <option value="UNLIMITED">무제한</option>
-                                    </select>
-                                </div>
-                                <div>
-                                    <label for="landingCustomExpireDate" class="block text-[11px] font-semibold text-slate-700 mb-1">만료일 지정 (선택)</label>
-                                    <input id="landingCustomExpireDate" type="date" class="w-full px-2.5 py-1.5 text-xs font-mono-num rounded-xl border border-slate-300 bg-white" />
-                                </div>
-                            </div>
-                            <label class="flex items-start gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-700 cursor-pointer">
-                                <input id="landingTermsAgreeCheck" type="checkbox" class="mt-0.5 rounded accent-[#0F2942]" />
-                                <span>
-                                    <button type="button" onclick="openTermsModal()" class="font-bold underline text-[#0F2942] cursor-pointer">서비스 이용약관</button> 및 비의료 고지·로컬 저장 한계·환불/차단 정책에 동의합니다.
-                                </span>
-                            </label>
-                            <div class="pt-1 flex flex-col gap-2">
-                                <button type="submit" class="touch-btn w-full py-2.5 px-4 rounded-xl bg-[#0F2942] hover:bg-[#163A5C] text-white text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer">
-                                    <i data-lucide="check-circle-2" class="w-4 h-4 text-teal-400"></i><span>동의 기록 후 정품 라이선스 저장</span>
-                                </button>
-                                <button type="button" onclick="enterWorkspace('eval')" class="touch-btn w-full py-2.5 px-4 rounded-xl bg-[#0D9488] hover:bg-teal-700 text-white text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer">
-                                    <i data-lucide="play-circle" class="w-4 h-4"></i><span>체험판(1회차 제한)으로 시작</span>
-                                </button>
-                            </div>
-                        </form>
-                    </div>
+                <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900">회차별 맞춤 운동 &amp; 18종 테이핑 가이드</h1>
+                <p class="text-sm text-slate-600 leading-relaxed">
+                    어려운 해부학 명칭을 현장 큐잉용 쉬운 말로 바꾸고, 각 부위 시연 영상과 맞지 않던 세부 수치는 삭제한 뒤 <strong>공통 적용 원칙(시작·끝 무당김 고정, 피부 건조·문질러 밀착, 자극 시 제거)</strong>으로 통일했습니다.
+                </p>
+                <div class="flex flex-wrap gap-2 pt-2">
+                    <button type="button" onclick="enterWorkspace('eval')" class="px-4 py-2.5 rounded-xl bg-[#0D9488] text-white text-xs font-semibold cursor-pointer">1. 회원·평가 열기</button>
+                    <button type="button" onclick="enterWorkspace('taping')" class="px-4 py-2.5 rounded-xl bg-[#0F2942] text-white text-xs font-semibold cursor-pointer">3. 18종 테이핑 바로보기</button>
                 </div>
             </div>
         </main>
-
-        <footer class="bg-white border-t border-slate-200 py-4">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-                <div class="flex flex-wrap items-center gap-2">
-                    <span>REHAB PRO · 문의: <a href="mailto:rehebpro@gmail.com" class="font-semibold text-slate-700 underline">rehebpro@gmail.com</a></span>
-                    <span>·</span>
-                    <span>사업자번호: <span class="biz-reg-display font-mono-num">미입력</span></span>
-                    <span>·</span>
-                    <button type="button" onclick="openTermsModal()" class="font-semibold text-slate-700 underline cursor-pointer">서비스 이용약관</button>
-                </div>
-                <div class="font-mono-num text-[11px] text-slate-400">v7.16 · Taping Recommendation + Score Guide</div>
-            </div>
-        </footer>
     </div>
 
-    <!-- WORKSPACE (4-PAGE SEPARATED VIEW) -->
+    <!-- WORKSPACE -->
     <div id="workspacePage" class="hidden min-h-screen flex flex-col">
-        <header class="bg-white/95 backdrop-blur border-b border-slate-200 sticky top-0 z-30 no-print">
+        <header class="bg-white border-b border-slate-200 sticky top-0 z-30 no-print">
             <div class="max-w-[1380px] mx-auto px-3 sm:px-6 h-14 flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2 min-w-0">
+                <div class="flex items-center gap-2">
                     <button type="button" onclick="backToLanding()" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 cursor-pointer"><i data-lucide="home" class="w-4 h-4"></i></button>
-                    <span class="w-7 h-7 rounded-lg bg-[#0F2942] text-white text-xs font-bold flex items-center justify-center shrink-0">RP</span>
-                    <span class="font-bold text-slate-900 text-sm truncate">REHAB PRO</span>
-                    <span id="headerOrgLabel" class="hidden xl:inline-block text-xs text-slate-500 truncate max-w-[140px] border-l border-slate-200 pl-2.5">개인/스튜디오</span>
-                    <span id="workspaceLicensePill" class="hidden md:inline-flex items-center text-[11px] font-mono-num font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 shrink-0">체험(1회차)</span>
+                    <span class="font-bold text-slate-900 text-sm">REHAB PRO v7.18</span>
                 </div>
-
-                <nav class="hidden sm:flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200">
-                    <button type="button" data-page-btn="eval" onclick="switchWorkspacePage('eval')" class="page-tab-btn is-active px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-transparent cursor-pointer">1. 회원·평가</button>
-                    <button type="button" data-page-btn="report" onclick="switchWorkspacePage('report')" class="page-tab-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-transparent text-slate-600 cursor-pointer">2. 리포트·회차</button>
-                    <button type="button" data-page-btn="taping" onclick="switchWorkspacePage('taping')" class="page-tab-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-transparent text-slate-600 cursor-pointer">3. 테이핑</button>
-                    <button type="button" data-page-btn="photos" onclick="switchWorkspacePage('photos')" class="page-tab-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-transparent text-slate-600 cursor-pointer">4. 사진기록</button>
+                <nav class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200">
+                    <button type="button" data-page-btn="eval" onclick="switchWorkspacePage('eval')" class="page-tab-btn is-active px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">1. 평가</button>
+                    <button type="button" data-page-btn="report" onclick="switchWorkspacePage('report')" class="page-tab-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 cursor-pointer">2. 리포트</button>
+                    <button type="button" data-page-btn="taping" onclick="switchWorkspacePage('taping')" class="page-tab-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 cursor-pointer">3. 테이핑(18)</button>
                 </nav>
-
-                <div class="flex items-center gap-1.5 shrink-0">
-                    <button type="button" onclick="openApiModal()" id="apiKeyStatusBtn" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-teal-200 bg-teal-50 text-teal-800 hover:bg-teal-100 cursor-pointer">AI 키</button>
-                    <button type="button" onclick="downloadBackupFile()" class="hidden md:inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 cursor-pointer">백업</button>
-                    <button type="button" onclick="triggerDirectRestore()" class="hidden md:inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 cursor-pointer">복원</button>
-                    <button type="button" onclick="openLicenseModal()" class="px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 cursor-pointer">인증</button>
-                    <button type="button" onclick="printClinicalReport()" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-[#0F2942] hover:bg-[#163A5C] text-white cursor-pointer">인쇄/PDF</button>
-                </div>
+                <button type="button" onclick="window.print()" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-[#0F2942] text-white cursor-pointer">인쇄/PDF</button>
             </div>
         </header>
-
-        <div id="workspaceDemoBanner" class="bg-amber-50 border-b border-amber-200/90 no-print">
-            <div class="max-w-[1380px] mx-auto px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span id="workspaceDemoText" class="text-amber-900">체험판 모드: 리포트 1회차까지만 이용 가능하며 특수상황 AI는 유료 전용입니다.</span>
-                <button type="button" onclick="openLicenseModal()" class="font-semibold text-amber-900 underline cursor-pointer">정품 키 입력하기 →</button>
-            </div>
-        </div>
 
         <main class="max-w-[1380px] w-full mx-auto px-3 sm:px-6 py-5 flex-1 space-y-5">
-
-            <!-- PAGE 1 -->
-            <section id="page-eval" class="ws-page space-y-5 no-print">
+            <section id="page-eval" class="ws-page space-y-4">
                 <div class="lux-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
-                    <div class="flex items-center gap-3 flex-wrap">
-                        <span class="text-xs font-mono-num font-bold px-2.5 py-1 rounded-lg bg-[#0F2942] text-white">PAGE 01</span>
-                        <div>
-                            <h1 class="text-base font-extrabold text-slate-900">회원 선택 · 플랜 저장 · 20항목 기능평가</h1>
-                            <p class="text-xs text-slate-500">0~3점 평가 기준에 따라 회차별 운동과 맞춤 테이핑 후보가 자동 생성됩니다.</p>
-                        </div>
+                    <div>
+                        <h1 class="text-base font-extrabold text-slate-900">회원 선택 · 20항목 기능평가</h1>
+                        <p class="text-xs text-slate-500">0~3점(총 60점) 입력 시 2페이지 리포트와 3페이지 18종 테이핑 추천순이 갱신됩니다.</p>
                     </div>
-                    <button type="button" onclick="generateClinicalAnalysis(true); switchWorkspacePage('report');" class="px-4 py-2 text-xs font-semibold rounded-xl bg-[#0D9488] hover:bg-teal-700 text-white cursor-pointer">2. 리포트·추천 테이핑 보기 →</button>
+                    <div class="flex items-center gap-2">
+                        <span id="totalScoreBadge" class="text-xs font-mono-num font-bold px-3 py-1.5 rounded-lg bg-slate-100 text-slate-800">0 / 60점</span>
+                        <button type="button" onclick="generateClinicalAnalysis(true); switchWorkspacePage('report');" class="px-3.5 py-2 text-xs font-semibold rounded-xl bg-[#0D9488] text-white cursor-pointer">리포트 보기 →</button>
+                    </div>
                 </div>
-
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-                    <aside class="lg:col-span-4 space-y-4">
-                        <div class="lux-card rounded-2xl p-4">
-                            <div class="flex items-center justify-between mb-2.5">
-                                <h2 class="text-xs font-bold uppercase tracking-wider text-slate-700">회원 목록</h2>
-                                <button type="button" onclick="createNewSubject()" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-teal-50 text-teal-700 border border-teal-200 cursor-pointer">+ 새 회원</button>
-                            </div>
-                            <div id="subjectListContainer" class="space-y-1.5 max-h-[180px] overflow-y-auto custom-scrollbar"></div>
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                    <aside class="lg:col-span-4 lux-card rounded-2xl p-4 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h2 class="text-xs font-bold text-slate-700">회원 목록</h2>
+                            <button type="button" onclick="createNewSubject()" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-teal-50 text-teal-700 border border-teal-200 cursor-pointer">+ 추가</button>
                         </div>
-
-                        <div class="lux-card rounded-2xl p-4 space-y-3">
-                            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
-                                <h2 class="text-xs font-bold uppercase tracking-wider text-slate-700">회원 정보 &amp; 불균형 메모</h2>
-                                <button type="button" onclick="confirmDeleteCurrentSubject()" class="text-slate-400 hover:text-rose-600 cursor-pointer"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
-                            </div>
-                            <input id="subjName" type="text" oninput="updateCurrentSubjectField('name', this.value)" placeholder="성명" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300" />
-                            <div class="grid grid-cols-2 gap-2">
-                                <div class="flex gap-1.5">
-                                    <input id="subjAge" type="number" min="1" max="120" oninput="updateCurrentSubjectField('age', this.value)" placeholder="세" class="w-14 px-2 py-1.5 text-xs font-mono-num rounded-xl border border-slate-300" />
-                                    <select id="subjGender" onchange="updateCurrentSubjectField('gender', this.value)" class="flex-1 px-1.5 py-1.5 text-xs rounded-xl border border-slate-300 bg-white">
-                                        <option value="남성">남성</option><option value="여성">여성</option>
-                                    </select>
-                                </div>
-                                <input id="subjDate" type="date" onchange="updateCurrentSubjectField('evalDate', this.value)" class="px-2 py-1.5 text-xs font-mono-num rounded-xl border border-slate-300" />
-                            </div>
-                            <input id="subjComplaint" type="text" oninput="updateCurrentSubjectField('complaint', this.value)" placeholder="예: 좌측 어깨 거상 시 긴장, 허리 뻐근함" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300" />
-                            <div>
-                                <div class="flex justify-between text-[11px] font-semibold text-slate-600 mb-1">
-                                    <span>통증 강도 (NRS 0~10)</span><span id="subjPainValue" class="font-mono-num">0 / 10</span>
-                                </div>
-                                <input id="subjPain" type="range" min="0" max="10" oninput="updateCurrentSubjectField('painNrs', parseInt(this.value, 10))" class="w-full accent-[#0D9488]" />
-                            </div>
-                            <textarea id="subjHistory" rows="2" oninput="updateCurrentSubjectField('history', this.value)" placeholder="불균형·수술·염좌 이력" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 resize-none"></textarea>
-                        </div>
-
-                        <div class="lux-card rounded-2xl p-4 space-y-1.5">
-                            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">빠른 패턴</h3>
-                            <button type="button" onclick="applyClinicalPreset('upper_cross')" class="touch-btn w-full text-left px-3 py-2 rounded-xl border border-slate-200 hover:bg-teal-50/50 text-xs cursor-pointer">
-                                <div class="font-semibold text-slate-800">상지 교차 · 견갑대 불균형</div>
-                                <div class="text-[11px] text-slate-500">거북목·흉추 신전 제한</div>
-                            </button>
-                            <button type="button" onclick="applyClinicalPreset('lower_cross')" class="touch-btn w-full text-left px-3 py-2 rounded-xl border border-slate-200 hover:bg-teal-50/50 text-xs cursor-pointer">
-                                <div class="font-semibold text-slate-800">하지 교차 · 골반·둔근 패턴</div>
-                                <div class="text-[11px] text-slate-500">전방경사·발목 배굴 제한</div>
-                            </button>
-                            <button type="button" onclick="applyClinicalPreset('optimal')" class="touch-btn w-full text-left px-3 py-2 rounded-xl border border-slate-200 hover:bg-teal-50/50 text-xs cursor-pointer">
-                                <div class="font-semibold text-slate-800">양호 · 퍼포먼스 통합</div>
-                                <div class="text-[11px] text-slate-500">편측 안정성 미세 보완</div>
-                            </button>
+                        <div id="subjectListContainer" class="space-y-1.5"></div>
+                        <input id="subjName" type="text" oninput="updateCurrentSubjectField('name', this.value)" placeholder="회원 이름" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300" />
+                        <input id="subjComplaint" type="text" oninput="updateCurrentSubjectField('complaint', this.value)" placeholder="불편 부위 메모 (예: 어깨 말림, 허리 뻐근함)" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300" />
+                        <div>
+                            <div class="flex justify-between text-[11px] font-semibold text-slate-600 mb-1"><span>통증(NRS)</span><span id="subjPainValue" class="font-mono-num">0 / 10</span></div>
+                            <input id="subjPain" type="range" min="0" max="10" oninput="updateCurrentSubjectField('painNrs', Number(this.value))" class="w-full accent-[#0D9488]" />
                         </div>
                     </aside>
-
-                    <div class="lg:col-span-8 space-y-3">
-                        <div class="lux-card rounded-2xl p-4 space-y-3">
-                            <div class="flex items-center justify-between gap-2 flex-wrap">
-                                <div>
-                                    <div class="text-[10px] font-mono-num uppercase font-semibold text-slate-400">20-Item Functional Screen</div>
-                                    <div class="flex items-baseline gap-2 mt-0.5 flex-wrap">
-                                        <span id="totalScoreDisplay" class="text-2xl font-extrabold font-mono-num text-[#0F2942]">0</span>
-                                        <span class="text-xs font-mono-num text-slate-400">/ 60 pts</span>
-                                        <span id="scorePercentBadge" class="text-xs font-mono-num font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-700">0%</span>
-                                        <span id="scoreGradeBadge" class="text-xs font-bold px-2.5 py-0.5 rounded bg-teal-50 text-teal-800 border border-teal-200">구간 판정</span>
-                                    </div>
-                                    <p id="scoreMeaningText" class="text-[11px] text-slate-600 mt-1"></p>
-                                </div>
-                                <div class="flex items-center gap-1.5">
-                                    <button type="button" onclick="resetAllScoresToZero()" class="px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 cursor-pointer">0점</button>
-                                    <button type="button" onclick="generateClinicalAnalysis(true)" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-[#0D9488] text-white hover:bg-teal-700 cursor-pointer">리포트 갱신</button>
-                                </div>
-                            </div>
-
-                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[11px]">
-                                <div><strong class="text-rose-700">0점:</strong> 통증·보상 심함(제외/완화)</div>
-                                <div><strong class="text-amber-700">1점:</strong> 제한·불균형 뚜렷(교정 1순위)</div>
-                                <div><strong class="text-sky-700">2점:</strong> 경미 제한·주의(유지/보완)</div>
-                                <div><strong class="text-emerald-700">3점:</strong> 정렬·제어 양호(통합 가능)</div>
-                            </div>
-
-                            <div class="flex items-center gap-1.5 pt-2 border-t border-slate-100 overflow-x-auto" id="regionFilterBar">
-                                <button type="button" data-region="ALL" onclick="setRegionFilter('ALL')" class="region-tab px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#0F2942] text-white cursor-pointer shrink-0">전체 (20)</button>
-                                <button type="button" data-region="SPINE_THORAX" onclick="setRegionFilter('SPINE_THORAX')" class="region-tab px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 cursor-pointer shrink-0">척추·흉추</button>
-                                <button type="button" data-region="SHOULDER_SCAPULA" onclick="setRegionFilter('SHOULDER_SCAPULA')" class="region-tab px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 cursor-pointer shrink-0">견갑·상지</button>
-                                <button type="button" data-region="HIP_PELVIS" onclick="setRegionFilter('HIP_PELVIS')" class="region-tab px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 cursor-pointer shrink-0">골반·고관절</button>
-                                <button type="button" data-region="KNEE_ANKLE_CORE" onclick="setRegionFilter('KNEE_ANKLE_CORE')" class="region-tab px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 cursor-pointer shrink-0">하지·코어</button>
-                            </div>
-                        </div>
-                        <div id="assessmentItemsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
-                    </div>
+                    <div id="assessmentItemsContainer" class="lg:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
                 </div>
             </section>
 
-            <!-- PAGE 2 -->
-            <section id="page-report" class="ws-page hidden space-y-5">
-                <div class="lux-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 no-print">
-                    <div class="flex items-center gap-3 flex-wrap">
-                        <span class="text-xs font-mono-num font-bold px-2.5 py-1 rounded-lg bg-[#0F2942] text-white">PAGE 02</span>
-                        <div>
-                            <h1 class="text-base font-extrabold text-slate-900">상담 리포트 · 맞춤 테이핑 추천 · 회차별 운동</h1>
-                            <p class="text-xs text-slate-500">평가 점수·NRS·특이사항을 종합해 테이핑 후보와 회차별 운동을 제시합니다.</p>
-                        </div>
+            <section id="page-report" class="ws-page hidden space-y-4">
+                <div class="lux-card rounded-2xl p-5 space-y-3">
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                        <h2 class="text-base font-extrabold text-slate-900">추천 테이핑 (상위 3종)</h2>
+                        <button type="button" onclick="switchWorkspacePage('taping')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-50 text-teal-800 border border-teal-200 cursor-pointer">전체 18종 보기 →</button>
                     </div>
-                    <div class="flex items-center gap-2 flex-wrap">
-                        <select id="planWeeksSelect" onchange="updateMemberPlanWeeks(Number(this.value))" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold">
-                            <option value="4">4주 플랜 (8회)</option>
-                            <option value="8" selected>8주 플랜 (16회)</option>
-                            <option value="12">12주 플랜 (24회)</option>
-                        </select>
-                        <button type="button" onclick="saveCurrentPlanToMember()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#0D9488] text-white hover:bg-teal-700 cursor-pointer">플랜 저장</button>
-                        <button type="button" onclick="runSpecialContextAiCare()" id="specialAiBtn" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-900 text-white hover:bg-indigo-800 flex items-center gap-1.5 cursor-pointer">
-                            <i data-lucide="lock" class="w-3.5 h-3.5 text-amber-300" id="specialAiLockIcon"></i><span id="specialAiBtnLabel">AI 특수상황·소도구 분석 (유료)</span>
-                        </button>
-                        <button type="button" onclick="copyMemberSummary()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-800 border border-slate-200 cursor-pointer">요약 복사</button>
-                    </div>
-                </div>
-
-                <!-- RECOMMENDED TAPING STRIP -->
-                <div class="lux-card rounded-2xl p-4 sm:p-5 space-y-3 border-l-4 border-l-[#0D9488]">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <div>
-                            <span class="text-[10px] font-mono-num font-bold uppercase px-2 py-0.5 rounded bg-teal-50 text-teal-800">Auto Taping Recommendation</span>
-                            <h2 class="text-sm font-extrabold text-slate-900 mt-1">진단·특이사항 기반 추천 테이핑 (참고용 후보)</h2>
-                        </div>
-                        <button type="button" onclick="jumpToRecommendedTaping()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-50 text-teal-800 border border-teal-200 hover:bg-teal-100 cursor-pointer no-print">3. 테이핑 추천순 보기 →</button>
-                    </div>
-                    <p id="tapingSafetyNotice" class="text-[11px] text-slate-600"></p>
                     <div id="recommendedTapingCards" class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs"></div>
                 </div>
-
-                <!-- SPECIAL CONTEXT AI -->
-                <div class="lux-card rounded-2xl p-4 sm:p-5 space-y-3 no-print border-l-4 border-l-indigo-900 relative">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <div>
-                            <span class="text-[10px] font-mono-num font-bold uppercase px-2 py-0.5 rounded bg-indigo-50 text-indigo-800">Paid Only · BYOK AI</span>
-                            <h2 class="text-sm font-extrabold text-slate-900 mt-1">특수상황 신체정보 (20항목 평가와 별개 입력)</h2>
-                        </div>
-                        <span id="aiEngineStatusBadge" class="text-[11px] font-mono-num px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200">유료 전용 잠금</span>
-                    </div>
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs">
-                        <div>
-                            <label class="block font-semibold text-slate-700 mb-1">특수 상황 유형</label>
-                            <select id="specialScenarioSelect" onchange="updateSpecialContextField('scenario', this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white">
-                                <option value="산후·골반저 회복">산후·골반저 회복</option>
-                                <option value="장시간 좌식·모니터 업무">장시간 좌식·모니터 업무</option>
-                                <option value="반복 상지·운전/배송">반복 상지·운전/배송</option>
-                                <option value="어깨 가동 제한·동결견 성향">어깨 가동 제한·동결견 성향</option>
-                                <option value="발목·무릎 과부하/염좌 이력">발목·무릎 과부하/염좌 이력</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block font-semibold text-slate-700 mb-1">활용 가능 소도구</label>
-                            <input id="specialPropsInput" type="text" oninput="updateSpecialContextField('props', this.value)" placeholder="예: 폼롤러, 마사지볼, 미니밴드, 의자, 수건" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white" />
-                        </div>
-                        <div>
-                            <label class="block font-semibold text-slate-700 mb-1">신체 특이사항·제한 메모</label>
-                            <input id="specialNotesInput" type="text" oninput="updateSpecialContextField('notes', this.value)" placeholder="예: 우측 고관절 찝힘, 밤에 어깨 시큰거림" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white" />
-                        </div>
-                    </div>
-                    <div id="specialAiResultBox" class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 space-y-2">
-                        <div class="font-bold text-slate-900">특수상황 주·연관부위 교정 &amp; 소도구 케어 결과</div>
-                        <p class="text-slate-500">체험판에서는 잠겨 있습니다. 정품 라이선스 인증 후 <strong>[AI 특수상황·소도구 분석]</strong>을 사용할 수 있습니다.</p>
-                    </div>
-                </div>
-
-                <!-- SESSION SELECTOR -->
-                <div class="lux-card rounded-2xl p-4 space-y-3 no-print">
-                    <div class="flex items-center justify-between gap-2 flex-wrap">
-                        <div class="flex items-center gap-2">
-                            <span class="text-xs font-bold text-slate-900">회차 선택</span>
-                            <span id="sessionProgressBadge" class="text-[11px] font-mono-num font-semibold px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200">1 / 16회차</span>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer">
-                                <input type="checkbox" id="sessionCompletedCheck" onchange="toggleSessionCompleted(this.checked)" class="rounded accent-[#0D9488]" />
-                                <span>현재 회차 완료</span>
-                            </label>
-                            <button type="button" onclick="switchWorkspacePage('photos')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#0F2942] text-white cursor-pointer">이 회차 사진 남기기 →</button>
-                        </div>
-                    </div>
-                    <div id="sessionSelectorStrip" class="flex gap-1.5 overflow-x-auto pb-1 custom-scrollbar"></div>
-                </div>
-
-                <!-- CONSULTATION REPORT -->
-                <div class="lux-card rounded-2xl p-5 sm:p-6 space-y-5">
-                    <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-4">
-                        <div>
-                            <div class="flex items-center gap-2 flex-wrap">
-                                <span class="text-[11px] font-mono-num font-bold uppercase text-teal-700">1-Page Consultation Summary</span>
-                                <span id="reportGeneratedBadge" class="text-[10px] font-mono-num px-2 py-0.5 rounded bg-slate-100 text-slate-600">실시간 반영</span>
-                            </div>
-                            <h2 id="reportSubjectTitle" class="text-xl font-extrabold text-slate-900 mt-1">회원 상담 리포트</h2>
-                            <p id="reportSubjectMeta" class="text-xs text-slate-500 mt-0.5">평가일: - · NRS 0/10 · 총점 0/60</p>
-                        </div>
-                        <span id="reportRiskBadge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 shrink-0">평가 대기</span>
-                    </div>
-
-                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                        <div id="biomechanicalFindingsBox" class="space-y-2 text-xs text-slate-700"></div>
-                        <div id="retentionPlanBox" class="p-4 rounded-xl bg-teal-50/50 border border-teal-200/80 space-y-2 text-xs"></div>
-                    </div>
-
-                    <div class="pt-4 border-t border-slate-100 space-y-3">
-                        <div class="flex items-center justify-between gap-2 flex-wrap">
-                            <div>
-                                <h3 id="sessionExerciseHeading" class="text-sm font-extrabold text-slate-900">1회차 맞춤 교정운동 처방</h3>
-                                <p id="sessionPhaseDesc" class="text-xs text-slate-500">회차 구간에 맞춰 이완·가동성·근활성·통합 운동이 자동으로 순환·진행됩니다.</p>
-                            </div>
-                            <div class="flex gap-1 no-print">
-                                <button type="button" onclick="toggleAllGuides(true)" class="px-2.5 py-1 text-[11px] font-semibold rounded-lg bg-teal-50 text-teal-700 border border-teal-200 cursor-pointer">전체 펼치기</button>
-                                <button type="button" onclick="toggleAllGuides(false)" class="px-2.5 py-1 text-[11px] font-semibold rounded-lg bg-slate-100 text-slate-600 border border-slate-200 cursor-pointer">전체 접기</button>
-                            </div>
-                        </div>
-                        <div id="correctiveProtocolBox" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs"></div>
-                    </div>
-
-                    <div class="pt-3 border-t border-slate-100">
-                        <label class="block text-xs font-bold text-slate-700 mb-1.5">현재 회차 트레이닝 메모</label>
-                        <textarea id="sessionMemoInput" rows="2" oninput="updateCurrentSessionMemo(this.value)" placeholder="이 회차에서 반응이 좋았던 큐, 통증 변화, 다음 회차 조정 포인트" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 resize-none"></textarea>
-                    </div>
+                <div class="lux-card rounded-2xl p-5 space-y-2">
+                    <h3 class="text-sm font-extrabold text-slate-900">상담 요약</h3>
+                    <div id="biomechanicalFindingsBox" class="text-xs text-slate-700 space-y-1.5"></div>
                 </div>
             </section>
 
-            <!-- PAGE 3 -->
-            <section id="page-taping" class="ws-page hidden space-y-5">
-                <div class="lux-card rounded-2xl p-5 space-y-4 no-print">
-                    <div class="flex flex-wrap items-center justify-between gap-3">
-                        <div class="flex items-center gap-3">
-                            <span class="text-xs font-mono-num font-bold px-2.5 py-1 rounded-lg bg-[#0F2942] text-white">PAGE 03</span>
-                            <div>
-                                <h1 class="text-base font-extrabold text-slate-900">고정 테이핑 가이드 라이브러리 (18종)</h1>
-                                <p class="text-xs text-slate-500">회원 평가·특이사항 추천순 정렬 및 시작지점·텐션정도·마감지점을 확인하세요.</p>
-                            </div>
-                        </div>
-                        <div class="flex items-center gap-2 flex-wrap">
-                            <button type="button" id="tapingSortModeBtn" onclick="toggleTapingSortMode()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-teal-700 text-white cursor-pointer">정렬: 회원 맞춤 추천순</button>
-                            <span id="tapingRecommendedHint" class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-teal-50 text-teal-800 border border-teal-200">회원 맞춤 추천: -</span>
-                        </div>
+            <section id="page-taping" class="ws-page hidden space-y-4">
+                <div class="lux-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h1 class="text-base font-extrabold text-slate-900">고정 테이핑 가이드 (18종 · 영상 일치화 완료)</h1>
+                        <p class="text-xs text-slate-500">공통 안내: 피부 건조 후 부착, 시작·끝 2~3cm 당김 없이 고정, 문질러 밀착, 따가움·발진 시 즉시 제거.</p>
                     </div>
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-slate-100">
-                        <div class="flex items-center gap-1.5 overflow-x-auto" id="tapingCategoryBar">
-                            <button type="button" data-tcat="ALL" onclick="setTapingCategory('ALL')" class="tcat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#0F2942] text-white cursor-pointer shrink-0">전체 목적</button>
-                            <button type="button" data-tcat="SHORTENING" onclick="setTapingCategory('SHORTENING')" class="tcat-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 cursor-pointer shrink-0">근육 단축 방지</button>
-                            <button type="button" data-tcat="TENSION" onclick="setTapingCategory('TENSION')" class="tcat-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 cursor-pointer shrink-0">근육 텐션 유지</button>
-                            <button type="button" data-tcat="PAIN" onclick="setTapingCategory('PAIN')" class="tcat-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 cursor-pointer shrink-0">통증 완화</button>
-                        </div>
-                        <div class="flex items-center gap-1.5 overflow-x-auto" id="tapingAreaBar">
-                            <button type="button" data-tarea="ALL" onclick="setTapingArea('ALL')" class="tarea-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-teal-700 text-white cursor-pointer shrink-0">전체 부위</button>
-                            <button type="button" data-tarea="목" onclick="setTapingArea('목')" class="tarea-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 cursor-pointer shrink-0">목</button>
-                            <button type="button" data-tarea="어깨" onclick="setTapingArea('어깨')" class="tarea-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 cursor-pointer shrink-0">어깨</button>
-                            <button type="button" data-tarea="팔꿈치" onclick="setTapingArea('팔꿈치')" class="tarea-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 cursor-pointer shrink-0">팔꿈치</button>
-                            <button type="button" data-tarea="허리" onclick="setTapingArea('허리')" class="tarea-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 cursor-pointer shrink-0">허리</button>
-                            <button type="button" data-tarea="무릎" onclick="setTapingArea('무릎')" class="tarea-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 cursor-pointer shrink-0">무릎</button>
-                            <button type="button" data-tarea="발목" onclick="setTapingArea('발목')" class="tarea-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 cursor-pointer shrink-0">발목</button>
-                        </div>
+                    <div class="flex items-center gap-1.5 flex-wrap" id="tapingCategoryBar">
+                        <button type="button" data-tcat="ALL" onclick="setTapingCategory('ALL')" class="tcat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#0F2942] text-white cursor-pointer">전체</button>
+                        <button type="button" data-tcat="SHORTENING" onclick="setTapingCategory('SHORTENING')" class="tcat-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 cursor-pointer">짧아짐 방지</button>
+                        <button type="button" data-tcat="TENSION" onclick="setTapingCategory('TENSION')" class="tcat-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 cursor-pointer">지지·균형</button>
+                        <button type="button" data-tcat="PAIN" onclick="setTapingCategory('PAIN')" class="tcat-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 cursor-pointer">통증 완화</button>
                     </div>
                 </div>
-                <div id="tapingLibraryGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 text-xs"></div>
-            </section>
-
-            <!-- PAGE 4 -->
-            <section id="page-photos" class="ws-page hidden space-y-5">
-                <div class="lux-card rounded-2xl p-5 space-y-4 no-print">
-                    <div class="flex flex-wrap items-center justify-between gap-3">
-                        <div class="flex items-center gap-3">
-                            <span class="text-xs font-mono-num font-bold px-2.5 py-1 rounded-lg bg-[#0F2942] text-white">PAGE 04</span>
-                            <div>
-                                <h1 class="text-base font-extrabold text-slate-900">회차별 사진기록 &amp; 최종 회차 모아보기</h1>
-                                <p class="text-xs text-slate-500">매 회차 자세·동작 사진을 남기고, 최종 회차에서 전체 진행 사진을 한눈에 비교하세요.</p>
-                            </div>
-                        </div>
-                        <div class="flex items-center gap-2 flex-wrap">
-                            <select id="photoSessionSelect" onchange="selectSessionIndex(Number(this.value))" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold"></select>
-                            <select id="photoAngleSelect" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold">
-                                <option value="정면 자세">정면 자세</option>
-                                <option value="측면 정렬">측면 정렬</option>
-                                <option value="후면 견갑·골반">후면 견갑·골반</option>
-                                <option value="스쿼트·동작">스쿼트·동작</option>
-                            </select>
-                            <button type="button" onclick="triggerSessionPhotoUpload()" class="px-4 py-2 rounded-xl bg-[#0D9488] hover:bg-teal-700 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer">
-                                <i data-lucide="camera" class="w-4 h-4"></i>사진 추가
-                            </button>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="lux-card rounded-2xl p-5 space-y-3 no-print">
-                    <div class="flex items-center justify-between">
-                        <h2 id="currentSessionPhotoTitle" class="text-sm font-extrabold text-slate-900">1회차 촬영 기록</h2>
-                        <span id="currentSessionPhotoCount" class="text-xs font-mono-num text-slate-500">0장</span>
-                    </div>
-                    <div id="currentSessionPhotoGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs"></div>
-                </div>
-
-                <div class="lux-card rounded-2xl p-5 space-y-4">
-                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-                        <div>
-                            <span class="text-[11px] font-mono-num font-bold uppercase text-teal-700">Final Session Collage</span>
-                            <h2 id="finalCollageTitle" class="text-base font-extrabold text-slate-900 mt-0.5">최종 회차 모아보기 (전체 회차 전·후 비교)</h2>
-                        </div>
-                        <span id="finalCollageSummary" class="text-xs font-mono-num px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">총 0장</span>
-                    </div>
-                    <div id="finalCollageGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-xs"></div>
-                </div>
+                <div id="tapingLibraryGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 text-xs"></div>
             </section>
         </main>
-
-        <nav class="mobile-bottom-nav fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-slate-200 px-1.5 py-1.5 justify-around items-center no-print">
-            <button type="button" data-mpage="eval" onclick="switchWorkspacePage('eval')" class="m-page-btn flex flex-col items-center gap-0.5 px-2 py-1.5 rounded-xl text-[10px] font-semibold bg-[#0F2942] text-white cursor-pointer">
-                <i data-lucide="clipboard-check" class="w-4 h-4"></i><span>1. 평가</span>
-            </button>
-            <button type="button" data-mpage="report" onclick="switchWorkspacePage('report')" class="m-page-btn flex flex-col items-center gap-0.5 px-2 py-1.5 rounded-xl text-[10px] font-semibold text-slate-500 cursor-pointer">
-                <i data-lucide="calendar-range" class="w-4 h-4"></i><span>2. 회차</span>
-            </button>
-            <button type="button" data-mpage="taping" onclick="switchWorkspacePage('taping')" class="m-page-btn flex flex-col items-center gap-0.5 px-2 py-1.5 rounded-xl text-[10px] font-semibold text-slate-500 cursor-pointer">
-                <i data-lucide="bandage" class="w-4 h-4"></i><span>3. 테이핑</span>
-            </button>
-            <button type="button" data-mpage="photos" onclick="switchWorkspacePage('photos')" class="m-page-btn flex flex-col items-center gap-0.5 px-2 py-1.5 rounded-xl text-[10px] font-semibold text-slate-500 cursor-pointer">
-                <i data-lucide="images" class="w-4 h-4"></i><span>4. 사진</span>
-            </button>
-        </nav>
-    </div>
-
-    <!-- TERMS OF SERVICE MODAL -->
-    <div id="termsModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl border border-slate-200 max-w-xl w-full p-6 shadow-xl space-y-4 max-h-[85vh] flex flex-col">
-            <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
-                <div>
-                    <span class="text-[11px] font-mono-num font-bold text-teal-700 uppercase">Terms of Service · v7.16</span>
-                    <h3 class="text-lg font-bold text-slate-900 mt-0.5">REHAB PRO 서비스 이용약관</h3>
-                </div>
-                <button type="button" onclick="closeTermsModal()" class="p-1 rounded-lg text-slate-400 cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
-            </div>
-            <div class="overflow-y-auto custom-scrollbar text-xs text-slate-700 space-y-3 pr-1 leading-relaxed">
-                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
-                    <div><strong>운영 문의:</strong> rehebpro@gmail.com</div>
-                    <div><strong>사업자등록번호:</strong> <span class="biz-reg-display font-mono-num text-slate-500">미입력 (발급 후 입력)</span></div>
-                </div>
-                <p><strong>제1조 (비의료·참고용 고지)</strong> 본 서비스는 운동·컨디셔닝 세션 기록 및 참고용 가이드 도구이며, 의학적 진단·치료·처방·재활 의료행위를 대체하지 않습니다. 추천 테이핑은 참고용 후보이며 통증 악화·저림·급성 손상 시 의료기관 진료를 우선해야 합니다.</p>
-                <p><strong>제2조 (데이터 저장 한계 및 백업 책임)</strong> 회원 정보, 회차 메모, 사진은 별도 중앙 서버가 아닌 이용자 기기/브라우저 저장소(localStorage·IndexedDB 등)에 보관됩니다. 정기적인 JSON 백업 파일 저장 책임은 이용자에게 있습니다.</p>
-                <p><strong>제3조 (BYOK AI 및 외부 전송 책임)</strong> 특수상황·소도구 AI 분석 기능 이용 시 입력 내용이 이용자가 등록한 외부 API(예: Google Gemini)로 전송될 수 있습니다. 키 보안·과금·대상자 동의·민감정보 최소화 책임은 이용자에게 있습니다.</p>
-                <p><strong>제4조 (체험 제한 및 금지행위)</strong> 체험판은 리포트 1회차 제한 및 특수상황 AI 잠금이 적용됩니다. 키 공유·무단 복제·재배포·우회 시도는 제한될 수 있으며, 라이선스 발급·등록 후 단순 변심 환불은 제한될 수 있습니다.</p>
-                <p><strong>제5조 (면책 및 분쟁 대응)</strong> 법령이 허용하는 범위 내에서 외부 장애, 호스팅 변동, 이용자 귀책 사유로 인한 손해에 대한 책임이 제한됩니다. 정품 라이선스 저장 시 동의 시각·약관 버전이 기기에 기록됩니다.</p>
-            </div>
-            <div class="flex flex-wrap justify-end gap-2 pt-2 border-t border-slate-100">
-                <a href="mailto:rehebpro@gmail.com?subject=%EB%A6%AC%ED%96%B5%ED%94%84%EB%A1%9C%20%EC%95%BD%EA%B4%80%20%EB%AC%B8%EC%9D%98" class="px-3.5 py-2 text-xs font-semibold rounded-xl border border-slate-300 text-slate-700">문의 하기</a>
-                <button type="button" onclick="closeTermsModal()" class="px-4 py-2 text-xs font-semibold rounded-xl bg-[#0F2942] text-white cursor-pointer">확인</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- BYOK API MODAL -->
-    <div id="apiModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-6 shadow-xl text-xs space-y-4">
-            <div class="flex items-start justify-between gap-3 pb-3 border-b border-slate-100">
-                <div>
-                    <span class="text-[11px] font-mono-num font-bold text-indigo-700 uppercase">BYOK Gemini API</span>
-                    <h3 class="text-lg font-bold text-slate-900 mt-0.5">개인 Gemini API 키 설정</h3>
-                </div>
-                <button type="button" onclick="closeApiModal()" class="p-1 rounded-lg text-slate-400 cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
-            </div>
-            <p class="text-slate-600 leading-relaxed">특수상황·소도구 AI 분석은 유료 정품 인증 회원 전용입니다. 키는 이 기기에만 저장됩니다.</p>
-            <div class="space-y-3">
-                <div>
-                    <label class="block font-semibold text-slate-700 mb-1">Gemini API Key</label>
-                    <input id="byokApiKeyInput" type="password" placeholder="AIza..." class="w-full px-3.5 py-2 text-sm font-mono-num rounded-xl border border-slate-300" />
-                </div>
-                <div>
-                    <label class="block font-semibold text-slate-700 mb-1">모델 선택</label>
-                    <select id="byokModelSelect" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white">
-                        <option value="gemini-2.5-flash">gemini-2.5-flash (권장)</option>
-                        <option value="gemini-2.5-pro">gemini-2.5-pro</option>
-                    </select>
-                </div>
-            </div>
-            <div class="flex items-center justify-between pt-2">
-                <button type="button" onclick="clearByokApiKey()" class="px-3 py-2 rounded-xl border border-rose-200 text-rose-700 font-semibold cursor-pointer">키 삭제</button>
-                <div class="flex gap-2">
-                    <button type="button" onclick="closeApiModal()" class="px-3.5 py-2 rounded-xl border border-slate-300 text-slate-700 font-semibold cursor-pointer">닫기</button>
-                    <button type="button" onclick="saveByokApiKey()" class="px-4 py-2 rounded-xl bg-indigo-900 text-white font-semibold cursor-pointer">저장</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- LICENSE / DEMO / DELETE MODALS -->
-    <div id="licenseModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-6 shadow-xl">
-            <div class="flex items-start justify-between gap-3 pb-3 border-b border-slate-100">
-                <div>
-                    <span class="text-[11px] font-mono-num font-bold text-teal-700 uppercase">License &amp; Policy</span>
-                    <h3 class="text-lg font-bold text-slate-900 mt-0.5">정품 라이선스 인증 및 정책</h3>
-                </div>
-                <button type="button" onclick="closeLicenseModal()" class="p-1 rounded-lg text-slate-400 cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
-            </div>
-            <form onsubmit="handleModalLicenseSubmit(event)" class="mt-4 space-y-3 text-xs">
-                <div>
-                    <label class="block font-semibold text-slate-700 mb-1">센터 / 강사명</label>
-                    <input id="modalOrgInput" type="text" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300" />
-                </div>
-                <div>
-                    <label class="block font-semibold text-slate-700 mb-1">라이선스 키 (결제 후 입력)</label>
-                    <input id="modalLicenseInput" type="text" placeholder="예: REHAB-30D-XXXX-0001" class="w-full px-3 py-2 text-sm font-mono-num uppercase rounded-xl border border-slate-300" />
-                </div>
-                <div class="grid grid-cols-2 gap-2.5">
-                    <div>
-                        <label for="modalPlanDaysSelect" class="block text-[11px] font-semibold text-slate-700 mb-1">기간 설정</label>
-                        <select id="modalPlanDaysSelect" class="w-full px-2.5 py-2 text-xs rounded-xl border border-slate-300 bg-white">
-                            <option value="AUTO">코드 규칙/기본값 (365일)</option>
-                            <option value="30">30일 이용권</option>
-                            <option value="90">90일 이용권</option>
-                            <option value="365">365일 이용권</option>
-                            <option value="UNLIMITED">무제한</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label for="modalCustomExpireDate" class="block text-[11px] font-semibold text-slate-700 mb-1">만료일 직접 지정</label>
-                        <input id="modalCustomExpireDate" type="date" class="w-full px-2.5 py-1.5 text-xs font-mono-num rounded-xl border border-slate-300 bg-white" />
-                    </div>
-                </div>
-                <div id="modalCurrentLicenseInfo" class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-600"></div>
-                <label class="flex items-start gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-700 cursor-pointer">
-                    <input id="modalTermsAgreeCheck" type="checkbox" class="mt-0.5 rounded accent-[#0F2942]" />
-                    <span>
-                        <button type="button" onclick="openTermsModal()" class="font-bold underline text-[#0F2942] cursor-pointer">서비스 이용약관</button> 및 환불·차단 정책에 동의합니다.
-                    </span>
-                </label>
-                <div class="p-3 rounded-xl bg-amber-50/80 border border-amber-200 text-[11px] text-amber-900 leading-relaxed">
-                    문의: <strong>rehebpro@gmail.com</strong> · 사업자번호: <span class="biz-reg-display font-mono-num">미입력</span> · 체험판은 1회차 제한 및 특수상황 AI 잠금 적용.
-                </div>
-                <div class="flex items-center justify-between pt-2">
-                    <button type="button" onclick="clearSavedLicense()" class="px-3 py-2 rounded-xl border border-rose-200 text-rose-700 font-semibold cursor-pointer">인증 해제</button>
-                    <div class="flex gap-2">
-                        <button type="button" onclick="closeLicenseModal()" class="px-3.5 py-2 rounded-xl border border-slate-300 text-slate-700 font-semibold cursor-pointer">닫기</button>
-                        <button type="submit" class="px-4 py-2 rounded-xl bg-[#0F2942] text-white font-semibold cursor-pointer">동의 기록 후 저장</button>
-                    </div>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <div id="demoLimitModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-6 shadow-xl">
-            <h3 id="demoLimitTitle" class="text-lg font-bold text-slate-900">유료 정품 인증이 필요한 기능입니다</h3>
-            <p id="demoLimitDesc" class="text-xs text-slate-600 mt-1.5 leading-relaxed">체험판에서는 리포트 1회차까지만 이용 가능하며, 특수상황·소도구 AI 분석은 유료 회원 전용입니다. 문의: rehebpro@gmail.com</p>
-            <div class="mt-5 flex flex-wrap justify-end gap-2">
-                <a href="mailto:rehebpro@gmail.com?subject=%EB%A6%AC%ED%96%B5%ED%94%84%EB%A1%9C%20%EC%A0%95%ED%92%88%20%EB%AC%B8%EC%9D%98" class="px-3.5 py-2 text-xs font-semibold rounded-xl border border-slate-300 text-slate-700">문의 하기</a>
-                <button type="button" onclick="closeDemoLimitModal()" class="px-3.5 py-2 text-xs font-semibold rounded-xl border border-slate-300 cursor-pointer">닫기</button>
-                <button type="button" onclick="closeDemoLimitModal(); openLicenseModal();" class="px-4 py-2 text-xs font-semibold rounded-xl bg-[#0F2942] text-white cursor-pointer">정품 인증</button>
-            </div>
-        </div>
-    </div>
-
-    <div id="resetConfirmModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl border border-slate-200 max-w-sm w-full p-5 shadow-xl text-xs">
-            <h3 class="text-base font-bold text-slate-900">회원 기록 삭제</h3>
-            <p class="text-slate-600 mt-1.5">선택한 회원의 평가 기록을 삭제하시겠습니까?</p>
-            <div class="mt-4 flex justify-end gap-2">
-                <button type="button" onclick="closeDeleteConfirmModal()" class="px-3 py-1.5 rounded-xl border cursor-pointer">취소</button>
-                <button type="button" onclick="executeDeleteCurrentSubject()" class="px-3.5 py-1.5 rounded-xl bg-rose-600 text-white font-semibold cursor-pointer">삭제 확인</button>
-            </div>
-        </div>
     </div>
 
     <script>
-        const INQUIRY_EMAIL = 'rehebpro@gmail.com';
-        const BUSINESS_REG_NO = ''; // 사업자등록번호 발급 후 입력 (예: '000-00-00000')
-        const TERMS_VERSION = 'v7.16-2026-12';
-        const TRIAL_MAX_SESSION_INDEX = 0;
-
-        const SCORE_GUIDE = {
-            0: '통증·보상 심함 (해당 동작 제외 또는 보호 우선)',
-            1: '제한·불균형 뚜렷 (교정·이완 1순위)',
-            2: '경미 제한·주의 (호흡·정렬 보완)',
-            3: '양호 (통합·부하 적용 가능)'
-        };
-
-        function getScoreBandInfo(totalScore) {
-            if (totalScore <= 23) return { label: '집중 교정 구간 (0~23점)', desc: '기초 정렬·통증 완화를 최우선으로 두고 저부하 회차부터 시작하세요.', cls: 'bg-rose-50 text-rose-800 border-rose-200' };
-            if (totalScore <= 41) return { label: '교정 필요 구간 (24~41점)', desc: '취약 부위 이완·가동성 확보와 코어·견갑/골반 협응 훈련이 핵심입니다.', cls: 'bg-amber-50 text-amber-800 border-amber-200' };
-            if (totalScore <= 53) return { label: '부분 보완 구간 (42~53점)', desc: '전반 기능은 양호하나 편측·특정 가동 범위 저하를 핀셋 보완하세요.', cls: 'bg-sky-50 text-sky-800 border-sky-200' };
-            return { label: '유지·통합 구간 (54~60점)', desc: '기본 정렬이 안정적이므로 퍼포먼스 통합 및 재발 방지 루틴을 유지하세요.', cls: 'bg-emerald-50 text-emerald-800 border-emerald-200' };
-        }
-
-        const TAPING_LIBRARY = [
-            { id: 'neck-short', area: '목', category: 'SHORTENING', categoryLabel: '근육 단축 방지', badge: 'bg-amber-100 text-amber-800', title: '상부승모근 단축·거상 방지 테이핑', startPoint: '견봉 외측·어깨 위쪽 (앵커 0% 고정)', tension: '15~25% 저텐션', endPoint: '후두골 하부·목 옆선 (마감 0% 고정)', cue: '귀-어깨 거리 확보', caution: '저림 시 제거', videoUrl: 'https://www.youtube.com/results?search_query=upper+trapezius+kinesiology+taping' },
-            { id: 'neck-tension', area: '목', category: 'TENSION', categoryLabel: '근육 텐션 유지', badge: 'bg-sky-100 text-sky-800', title: '경추 기립근·후면 텐션 유지 테이핑', startPoint: 'T2~T3 흉추 양측 (앵커 0%)', tension: '25~35% 중저텐션', endPoint: '후두하부 (마감 0%)', cue: '중립 정렬 유지', caution: '압박감 시 제거', videoUrl: 'https://www.youtube.com/results?search_query=cervical+erector+spinae+taping' },
-            { id: 'neck-pain', area: '목', category: 'PAIN', categoryLabel: '통증 완화', badge: 'bg-rose-100 text-rose-800', title: '목 옆선·후두부 통증 완화 테이핑', startPoint: '압통점 위·하방 2cm (앵커 0%)', tension: '10~20% 극저텐션', endPoint: '목 측면 근복 (마감 0%)', cue: '피부 주름 유도', caution: '발적 시 제거', videoUrl: 'https://www.youtube.com/results?search_query=neck+pain+kinesio+taping+relief' },
-            { id: 'sh-short', area: '어깨', category: 'SHORTENING', categoryLabel: '근육 단축 방지', badge: 'bg-amber-100 text-amber-800', title: '소흉근·전면 어깨 단축 방지 테이핑', startPoint: '쇄골 하부 전방 (앵커 0%)', tension: '20~30% 저텐션', endPoint: '제3~5늑골 외측 (마감 0%)', cue: '가슴 개방 유지', caution: '찝힘 시 제거', videoUrl: 'https://www.youtube.com/results?search_query=pectoralis+minor+kinesiology+taping' },
-            { id: 'sh-tension', area: '어깨', category: 'TENSION', categoryLabel: '근육 텐션 유지', badge: 'bg-sky-100 text-sky-800', title: '견갑골·삼각근 텐션 유지 테이핑', startPoint: '상완골 조면 (앵커 0%)', tension: '30~45% 중텐션', endPoint: '견봉·견갑극 (마감 0%)', cue: '거상 시 들뜸 감소', caution: '저림 시 제거', videoUrl: 'http://www.youtube.com/watch?v=UTEMFasi0rI' },
-            { id: 'sh-pain', area: '어깨', category: 'PAIN', categoryLabel: '통증 완화', badge: 'bg-rose-100 text-rose-800', title: '어깨 충돌·후면 통증 완화 테이핑', startPoint: '견갑하각 후면 (앵커 0%)', tension: '15~25% 저텐션', endPoint: '대결절 후방 (마감 0%)', cue: '통증 회피 각도 부착', caution: '방사통 시 중단', videoUrl: 'https://www.youtube.com/results?search_query=shoulder+impingement+taping+relief' },
-            { id: 'el-short', area: '팔꿈치', category: 'SHORTENING', categoryLabel: '근육 단축 방지', badge: 'bg-amber-100 text-amber-800', title: '전완 신근군 단축 방지 테이핑', startPoint: '손목 배측 (앵커 0%)', tension: '20~30% 저텐션', endPoint: '외측상과 하부 (마감 0%)', cue: '자연스러운 길이 확보', caution: '저림 시 제거', videoUrl: 'https://www.youtube.com/results?search_query=forearm+extensor+taping+tennis+elbow' },
-            { id: 'el-tension', area: '팔꿈치', category: 'TENSION', categoryLabel: '근육 텐션 유지', badge: 'bg-sky-100 text-sky-800', title: '팔꿈치 지지·텐션 유지 테이핑', startPoint: '전완 근위부 내측 (앵커 0%)', tension: '30~40% 중텐션', endPoint: '전완 근위부 외측 (마감 0%)', cue: '관절선 교차 지지', caution: '과조임 금지', videoUrl: 'https://www.youtube.com/results?search_query=elbow+stability+kinesiology+taping' },
-            { id: 'el-pain', area: '팔꿈치', category: 'PAIN', categoryLabel: '통증 완화', badge: 'bg-rose-100 text-rose-800', title: '외측·내측 상과 통증 완화 테이핑', startPoint: '상과 원위부 3cm (앵커 0%)', tension: '15~25% 저텐션', endPoint: '상과 근위부 3cm (마감 0%)', cue: '압통점 우회 부착', caution: '열감 시 제거', videoUrl: 'https://www.youtube.com/results?search_query=tennis+elbow+pain+relief+taping' },
-            { id: 'lb-short', area: '허리', category: 'SHORTENING', categoryLabel: '근육 단축 방지', badge: 'bg-amber-100 text-amber-800', title: '장요근·요방형근 단축 방지 테이핑', startPoint: '장골능 최상단 (앵커 0%)', tension: '20~30% 저텐션', endPoint: '제12늑골 하연 (마감 0%)', cue: '골반 수평 유지', caution: '압박 시 제거', videoUrl: 'https://www.youtube.com/results?search_query=quadratus+lumborum+taping' },
-            { id: 'lb-tension', area: '허리', category: 'TENSION', categoryLabel: '근육 텐션 유지', badge: 'bg-sky-100 text-sky-800', title: '척추기립근·코어 텐션 유지 테이핑', startPoint: '천골 상부 (앵커 0%)', tension: '25~35% 중저텐션', endPoint: 'T12~L1 (마감 0%)', cue: '힙 힌지 인지 보조', caution: '방사통 시 제거', videoUrl: 'http://www.youtube.com/watch?v=48Bsdb0laE8' },
-            { id: 'lb-pain', area: '허리', category: 'PAIN', categoryLabel: '통증 완화', badge: 'bg-rose-100 text-rose-800', title: '요추 긴장·통증 완화 테이핑', startPoint: '좌측 장골능 후방 (앵커 0%)', tension: '15~25% 저텐션', endPoint: '우측 장골능 후방 (마감 0%)', cue: '통증 분절 가로지름', caution: '감각저하 시 중단', videoUrl: 'https://www.youtube.com/results?search_query=lower+back+pain+kinesio+taping' },
-            { id: 'kn-short', area: '무릎', category: 'SHORTENING', categoryLabel: '근육 단축 방지', badge: 'bg-amber-100 text-amber-800', title: '대퇴사두근·장경인대 단축 방지 테이핑', startPoint: '경골조면 하부 (앵커 0%)', tension: '20~30% 저텐션', endPoint: '대퇴 전·외측 중부 (마감 0%)', cue: '슬개골 정렬 유지', caution: '각도 조절', videoUrl: 'https://www.youtube.com/results?search_query=quadriceps+itb+kinesiology+taping' },
-            { id: 'kn-tension', area: '무릎', category: 'TENSION', categoryLabel: '근육 텐션 유지', badge: 'bg-sky-100 text-sky-800', title: '슬개건·무릎 정렬 텐션 유지 테이핑', startPoint: '경골조면 외측 (앵커 0%)', tension: '30~40% 중텐션', endPoint: '경골조면 내측 (마감 0%)', cue: '내측 붕괴 방지', caution: '오금 교차 금지', videoUrl: 'https://www.youtube.com/watch?v=khgaSG7cu_w' },
-            { id: 'kn-pain', area: '무릎', category: 'PAIN', categoryLabel: '통증 완화', badge: 'bg-rose-100 text-rose-800', title: '슬개골 주변 통증 완화 팬 테이핑', startPoint: '슬개골 외측연 (앵커 0%)', tension: '15~20% 저텐션', endPoint: '슬개골 내측·상방 (마감 0%)', cue: '방사형 분산', caution: '부종 시 진료 우선', videoUrl: 'https://www.youtube.com/results?search_query=patellar+pain+kinesio+taping' },
-            { id: 'an-short', area: '발목', category: 'SHORTENING', categoryLabel: '근육 단축 방지', badge: 'bg-amber-100 text-amber-800', title: '비복근·가자미근 단축 방지 테이핑', startPoint: '종골 후면 (앵커 0%)', tension: '20~30% 저텐션', endPoint: '슬와 직하부 (마감 0%)', cue: '뒤꿈치 들림 완화', caution: '급성 염증 주의', videoUrl: 'https://www.youtube.com/results?search_query=calf+kinesiology+taping' },
-            { id: 'an-tension', area: '발목', category: 'TENSION', categoryLabel: '근육 텐션 유지', badge: 'bg-sky-100 text-sky-800', title: '외측 복사뼈·발목 안정성 테이핑', startPoint: '발등 내측 (앵커 0%)', tension: '30~45% 중텐션', endPoint: '하퇴 내측 원위부 (마감 0%)', cue: '꺾임 방지', caution: '저림 시 제거', videoUrl: 'https://www.youtube.com/watch?v=Sakhb23K0pk' },
-            { id: 'an-pain', area: '발목', category: 'PAIN', categoryLabel: '통증 완화', badge: 'bg-rose-100 text-rose-800', title: '발목 염좌 후 통증 완화 테이핑', startPoint: '내·외과 상방 5cm (앵커 0%)', tension: '15~25% 저텐션', endPoint: '중족골 기저부 (마감 0%)', cue: '순환·완화 목적', caution: '체중 부하 불가 시 진료', videoUrl: 'https://www.youtube.com/results?search_query=ankle+sprain+pain+relief+taping' }
-        ];
-
-        const PRESCRIPTION_GUIDES = {
-            '뒷목 아래·목 옆선 가볍게 풀기': { howTo: '① 마사지볼을 뒤통수 아래에 두고 좌우 5~10회. ② 턱을 살짝 당겨 유지.', cue: '호흡으로 목 뒤 긴장 해제', caution: '어지러움 시 중단', videoUrl: 'https://www.youtube.com/watch?v=zlahbBPIn2A' },
-            '승모근·어깨 위쪽 뭉침 풀기': { howTo: '① 어깨 위 압박 후 반대 대각선 25초 유지.', cue: '어깨 거상 금지', caution: '저림 시 축소', videoUrl: 'https://www.youtube.com/watch?v=QxqShYbnVro' },
-            '가슴 앞쪽·갈비뼈 주변 긴장 풀기': { howTo: '① 폼롤러 흉추 신전 8회 + 문틀 스트레칭 20초.', cue: '아랫배 고정', caution: '전방 찝힘 시 축소', videoUrl: 'https://www.youtube.com/watch?v=BFIMeOdkyq4' },
-            '옆구리·갈비뼈 옆선 호흡으로 풀기': { howTo: '① 측와위 상체 회전 후 3회 호흡.', cue: '무릎 바닥 유지', caution: '쿠션 보조', videoUrl: 'https://www.youtube.com/watch?v=9Y11Kc0E0og' },
-            '고관절 앞쪽(사타구니 라인)·허리 긴장 풀기': { howTo: '① 런지 자세에서 골반 세워 25초 유지.', cue: '허리 과신전 금지', caution: '보폭 축소', videoUrl: 'https://www.youtube.com/watch?v=EHIPSVKI3ps' },
-            '허리 뒤쪽 뭉침 풀기 & 무릎 당기기': { howTo: '① 무릎 당기기 25초 후 캣-카우 8회.', cue: '요추 바닥 밀착', caution: '방사통 시 중단', videoUrl: 'https://www.youtube.com/watch?v=2x3DTG4Xdc4' },
-            '가슴 앞쪽(소흉근) 열어주고 날개뼈 위치 잡기': { howTo: '① 벽 모서리 신장 25초 + 쇄골 하부 압박.', cue: '견갑 하강 유지', caution: '저림 시 하향', videoUrl: 'https://www.youtube.com/watch?v=Qa4LPRjj0Yw' },
-            '어깨 뒤쪽 뭉침 풀기(슬리퍼·크로스바디 스트레칭)': { howTo: '① 크로스바디 25초 + 후면 볼 압박 30초.', cue: '견갑 거상 방지', caution: '각도 하향', videoUrl: 'https://www.youtube.com/watch?v=4oj5V-xZ2xE' },
-            '등 옆선(광배근)·가슴 활짝 늘리기': { howTo: '① 기도 자세 좌우 이동 20초.', cue: '겨드랑이 하강', caution: '간격 확대', videoUrl: 'https://www.youtube.com/watch?v=Qa4LPRjj0Yw' },
-            '목·어깨 힘 빼고 날개뼈 밀어내는 감각 익히기': { howTo: '① 벽 프레스 플러스 3초 × 10회.', cue: '귀-어깨 거리 유지', caution: '손 위치 하향', videoUrl: 'https://www.youtube.com/watch?v=SGODJkf3_8w' },
-            '손목·팔뚝 긴장 풀고 바르게 바닥 짚기': { howTo: '① 전완 신장 20초 + 체중 이동 8회.', cue: '하중 분산', caution: '지지대 활용', videoUrl: 'https://www.youtube.com/watch?v=E5Mj7LCvmmE' },
-            '허벅지 앞쪽·고관절 앞선 길게 늘리기': { howTo: '① 런지 뒷발 당기기 25초.', cue: '골반 중립', caution: '의자 지지', videoUrl: 'https://www.youtube.com/watch?v=9MBstr6sJcc' },
-            '엉덩이 옆선·깊은 속근육 마사지볼로 풀기': { howTo: '① 둔부 외측·후면 압박 35초.', cue: '호흡 유지', caution: '위치 이동', videoUrl: 'https://www.youtube.com/watch?v=Iddb3ne8Nwg' },
-            '골반 바깥쪽(중둔근)·허벅지 옆선 풀고 깨우기': { howTo: '① 측와위 외전 12~15회 × 2세트.', cue: '골반 회전 금지', caution: '범위 축소', videoUrl: 'https://www.youtube.com/watch?v=iuQSVXgto9A' },
-            '허벅지 안쪽·종아리 근육 풀고 스쿼트 준비하기': { howTo: '① 종아리 폼롤러 30초 + 내전근 신장.', cue: '발목 펌핑 병행', caution: '오금 압박 금지', videoUrl: 'https://www.youtube.com/shorts/3RoRqUrIZ_c' },
-            '발목 굽힘(배굴) 가동성 늘리기 (벽 터치 운동)': { howTo: '① 뒤꿈치 고정 후 무릎 벽 터치 10회.', cue: '무릎 정렬 유지', caution: '거리 조절', videoUrl: 'https://www.youtube.com/shorts/3RoRqUrIZ_c' },
-            '허리 꺾임 방지 & 코어 안정화 (데드버그·버드독)': { howTo: '① 반대팔·다리 뻗기 10회 × 2~3세트.', cue: '요추 중립', caution: '한쪽 다리만 진행', videoUrl: 'https://www.youtube.com/watch?v=NPRK7lAs8_g' }
-        };
-        const EXERCISE_POOL = Object.keys(PRESCRIPTION_GUIDES);
-
-        const SPECIAL_CARE_PRESETS = {
-            '산후·골반저 회복': { primary: '골반저·심부복횡근 협응 & 천장관절 안정화', linked: '흉곽 호흡 확장, 장요근 길이 회복, 상부승모근 과긴장 완화', props: [{ tool: '짐볼/의자', action: '좌식 호흡 정렬(8회)' }, { tool: '수건/쿠션', action: '무릎 사이 압박 브릿지(10회 × 2)' }, { tool: '미니밴드', action: '측와위 조개껍질(12회)' }] },
-            '장시간 좌식·모니터 업무': { primary: '흉추 신전·경추 중립 회복', linked: '소흉근 단축 해제, 전거근 활성, 고관절 굴곡근 긴장 완화', props: [{ tool: '폼롤러', action: '흉추 분절 신전 롤링(6회)' }, { tool: '마사지볼', action: '후두하근·상부승모근 지압(30초)' }, { tool: '미니밴드', action: '밴드 풀-어파트(15회)' }] },
-            '반복 상지·운전/배송': { primary: '견갑대 안정화 & 전완·후면관절선 부하 분산', linked: '흉추 회전, 대둔근·코어 협응, 상부승모근 보호', props: [{ tool: '마사지볼', action: '후면 견갑 이완(30초)' }, { tool: '수건', action: '전완 신전 스트레칭(20초)' }, { tool: '밴드', action: '페이스 풀(12~15회)' }] },
-            '어깨 가동 제한·동결견 성향': { primary: '관절낭 통증 회피 범위 내 스캐폴드 정렬', linked: '흉추 신전·회전, 광배근·소흉근 신장, 하부승모근 활성', props: [{ tool: '막대/수건', action: '보조 거상(NRS 3 이하)' }, { tool: '폼롤러', action: '측와위 흉추 개방' }, { tool: '온찜질/볼', action: '저자극 이완 후 등척성 수축' }] },
-            '발목·무릎 과부하/염좌 이력': { primary: '거퇴관절 배굴 가동성 & 전족부-중둔근 체인 회복', linked: '대퇴사두근·내전근 밸런스, 골반 수평 유지', props: [{ tool: '폼롤러/볼', action: '종아리·족저 롤링(45초)' }, { tool: '미니밴드', action: '몬스터 워크(10보 × 2)' }, { tool: '밸런스패드', action: '단하지 지지 정렬(20초 × 3)' }] }
-        };
+        const STORAGE_KEY = 'rehab_pro_v7_18_state';
+        const COMMON_SAFETY_CUE = '시작·끝 2~3cm 당김 없이 고정 · 맨살 건조 후 부착 · 손으로 문질러 밀착 · 발진·저림 시 즉시 제거';
 
         const ASSESSMENT_ITEMS = [
-            { id: 'cervical_flex_posture', code: 'F01', region: 'SPINE_THORAX', area: '목', regionLabel: '척추·흉추', name: '거북목 정렬 & 목 앞쪽 깊은 근육 버티기', inhibit: '뒷목 아래·목 옆선 가볍게 풀기', lengthen: '승모근·어깨 위쪽 뭉침 풀기', activate: '허리 꺾임 방지 & 코어 안정화 (데드버그·버드독)', integrate: '목·어깨 힘 빼고 날개뼈 밀어내는 감각 익히기', tags: ['목', '거북목', '경추'] },
-            { id: 'cervical_rotation', code: 'F02', region: 'SPINE_THORAX', area: '목', regionLabel: '척추·흉추', name: '고개 좌·우 회전 각도 및 어깨 따라옴 여부', inhibit: '승모근·어깨 위쪽 뭉침 풀기', lengthen: '뒷목 아래·목 옆선 가볍게 풀기', activate: '옆구리·갈비뼈 옆선 호흡으로 풀기', integrate: '가슴 앞쪽·갈비뼈 주변 긴장 풀기', tags: ['목', '회전', '경추'] },
-            { id: 'thoracic_extension', code: 'F03', region: 'SPINE_THORAX', area: '어깨', regionLabel: '척추·흉추', name: '굽은 등(흉추) 펴기 가동성', inhibit: '가슴 앞쪽·갈비뼈 주변 긴장 풀기', lengthen: '등 옆선(광배근)·가슴 활짝 늘리기', activate: '목·어깨 힘 빼고 날개뼈 밀어내는 감각 익히기', integrate: '가슴 앞쪽(소흉근) 열어주고 날개뼈 위치 잡기', tags: ['굽은등', '흉추', '라운드숄더'] },
-            { id: 'thoracic_rotation', code: 'F04', region: 'SPINE_THORAX', area: '허리', regionLabel: '척추·흉추', name: '골반 고정 상태에서 등·몸통 회전하기', inhibit: '옆구리·갈비뼈 옆선 호흡으로 풀기', lengthen: '가슴 앞쪽·갈비뼈 주변 긴장 풀기', activate: '허리 꺾임 방지 & 코어 안정화 (데드버그·버드독)', integrate: '옆구리·갈비뼈 옆선 호흡으로 풀기', tags: ['회전', '흉추', '갈비뼈'] },
-            { id: 'lumbar_pelvic_neutral', code: 'F05', region: 'SPINE_THORAX', area: '허리', regionLabel: '척추·흉추', name: '팔다리 움직일 때 허리 들뜸 방지(코어 제어)', inhibit: '고관절 앞쪽(사타구니 라인)·허리 긴장 풀기', lengthen: '허리 뒤쪽 뭉침 풀기 & 무릎 당기기', activate: '허리 꺾임 방지 & 코어 안정화 (데드버그·버드독)', integrate: '골반 바깥쪽(중둔근)·허벅지 옆선 풀고 깨우기', tags: ['허리', '요추', '코어'] },
-            { id: 'lumbar_hinge_pattern', code: 'F06', region: 'SPINE_THORAX', area: '허리', regionLabel: '척추·흉추', name: '허리 굽힘 없이 고관절 접기(힙 힌지)', inhibit: '허리 뒤쪽 뭉침 풀기 & 무릎 당기기', lengthen: '허벅지 안쪽·종아리 근육 풀고 스쿼트 준비하기', activate: '골반 바깥쪽(중둔근)·허벅지 옆선 풀고 깨우기', integrate: '고관절 앞쪽(사타구니 라인)·허리 긴장 풀기', tags: ['허리', '햄스트링', '힌지'] },
-            { id: 'scapular_upward_rot', code: 'F07', region: 'SHOULDER_SCAPULA', area: '어깨', regionLabel: '견갑·상지', name: '팔 들어 올릴 때 날개뼈 움직임 & 어깨 으쓱 보상', inhibit: '가슴 앞쪽(소흉근) 열어주고 날개뼈 위치 잡기', lengthen: '등 옆선(광배근)·가슴 활짝 늘리기', activate: '목·어깨 힘 빼고 날개뼈 밀어내는 감각 익히기', integrate: '어깨 뒤쪽 뭉침 풀기(슬리퍼·크로스바디 스트레칭)', tags: ['어깨', '날개뼈', '승모근'] },
-            { id: 'glenohumeral_ir', code: 'F08', region: 'SHOULDER_SCAPULA', area: '어깨', regionLabel: '견갑·상지', name: '어깨 안쪽 회전(내회전) 부드러움', inhibit: '어깨 뒤쪽 뭉침 풀기(슬리퍼·크로스바디 스트레칭)', lengthen: '가슴 앞쪽(소흉근) 열어주고 날개뼈 위치 잡기', activate: '목·어깨 힘 빼고 날개뼈 밀어내는 감각 익히기', integrate: '승모근·어깨 위쪽 뭉침 풀기', tags: ['어깨', '회전근개'] },
-            { id: 'glenohumeral_er_flex', code: 'F09', region: 'SHOULDER_SCAPULA', area: '어깨', regionLabel: '견갑·상지', name: '어깨 바깥 회전 & 머리 위로 팔 뻗기 가동성', inhibit: '등 옆선(광배근)·가슴 활짝 늘리기', lengthen: '가슴 앞쪽·갈비뼈 주변 긴장 풀기', activate: '목·어깨 힘 빼고 날개뼈 밀어내는 감각 익히기', integrate: '가슴 앞쪽(소흉근) 열어주고 날개뼈 위치 잡기', tags: ['어깨', '오버헤드'] },
-            { id: 'pushup_scapular_stab', code: 'F10', region: 'SHOULDER_SCAPULA', area: '팔꿈치', regionLabel: '견갑·상지', name: '푸시업·플랭크 시 날개뼈 밀착 안정성', inhibit: '승모근·어깨 위쪽 뭉침 풀기', lengthen: '가슴 앞쪽(소흉근) 열어주고 날개뼈 위치 잡기', activate: '목·어깨 힘 빼고 날개뼈 밀어내는 감각 익히기', integrate: '손목·팔뚝 긴장 풀고 바르게 바닥 짚기', tags: ['날개뼈', '푸시업'] },
-            { id: 'upper_limb_neural_load', code: 'F11', region: 'SHOULDER_SCAPULA', area: '팔꿈치', regionLabel: '견갑·상지', name: '네발기기·손 짚기 시 손목·팔꿈치·어깨 정렬', inhibit: '손목·팔뚝 긴장 풀고 바르게 바닥 짚기', lengthen: '어깨 뒤쪽 뭉침 풀기(슬리퍼·크로스바디 스트레칭)', activate: '목·어깨 힘 빼고 날개뼈 밀어내는 감각 익히기', integrate: '허리 꺾임 방지 & 코어 안정화 (데드버그·버드독)', tags: ['손목', '팔꿈치', '어깨'] },
-            { id: 'pelvic_tilt_control', code: 'F12', region: 'HIP_PELVIS', area: '허리', regionLabel: '골반·고관절', name: '골반 앞·뒤 기울기 조절 및 중립 찾기', inhibit: '고관절 앞쪽(사타구니 라인)·허리 긴장 풀기', lengthen: '허벅지 앞쪽·고관절 앞선 길게 늘리기', activate: '골반 바깥쪽(중둔근)·허벅지 옆선 풀고 깨우기', integrate: '허리 꺾임 방지 & 코어 안정화 (데드버그·버드독)', tags: ['골반', '전방경사'] },
-            { id: 'hip_extension_glute', code: 'F13', region: 'HIP_PELVIS', area: '허리', regionLabel: '골반·고관절', name: '엉덩이(대둔근) 먼저 힘 쓰기 vs 허리·햄스트링', inhibit: '고관절 앞쪽(사타구니 라인)·허리 긴장 풀기', lengthen: '허벅지 앞쪽·고관절 앞선 길게 늘리기', activate: '골반 바깥쪽(중둔근)·허벅지 옆선 풀고 깨우기', integrate: '엉덩이 옆선·깊은 속근육 마사지볼로 풀기', tags: ['엉덩이', '대둔근', '허리'] },
-            { id: 'hip_ir_er_balance', code: 'F14', region: 'HIP_PELVIS', area: '무릎', regionLabel: '골반·고관절', name: '고관절 안쪽·바깥쪽 회전 좌우 균형', inhibit: '엉덩이 옆선·깊은 속근육 마사지볼로 풀기', lengthen: '허벅지 앞쪽·고관절 앞선 길게 늘리기', activate: '골반 바깥쪽(중둔근)·허벅지 옆선 풀고 깨우기', integrate: '발목 굽힘(배굴) 가동성 늘리기 (벽 터치 운동)', tags: ['골반', '비대칭'] },
-            { id: 'hip_abduction_trendelenburg', code: 'F15', region: 'HIP_PELVIS', area: '허리', regionLabel: '골반·고관절', name: '한 발 서기 시 골반 수평 유지력', inhibit: '골반 바깥쪽(중둔근)·허벅지 옆선 풀고 깨우기', lengthen: '엉덩이 옆선·깊은 속근육 마사지볼로 풀기', activate: '골반 바깥쪽(중둔근)·허벅지 옆선 풀고 깨우기', integrate: '발목 굽힘(배굴) 가동성 늘리기 (벽 터치 운동)', tags: ['중둔근', '골반', '비대칭'] },
-            { id: 'thomas_hip_flexor_len', code: 'F16', region: 'HIP_PELVIS', area: '허리', regionLabel: '골반·고관절', name: '고관절 앞쪽 유연성 & 허벅지 들뜸 여부', inhibit: '고관절 앞쪽(사타구니 라인)·허리 긴장 풀기', lengthen: '허벅지 앞쪽·고관절 앞선 길게 늘리기', activate: '허리 꺾임 방지 & 코어 안정화 (데드버그·버드독)', integrate: '골반 바깥쪽(중둔근)·허벅지 옆선 풀고 깨우기', tags: ['고관절', '사타구니'] },
-            { id: 'squat_alignment_depth', code: 'F17', region: 'KNEE_ANKLE_CORE', area: '무릎', regionLabel: '하지·코어', name: '스쿼트 시 무릎 모임·상체 숙임·뒤꿈치 들림', inhibit: '허벅지 안쪽·종아리 근육 풀고 스쿼트 준비하기', lengthen: '발목 굽힘(배굴) 가동성 늘리기 (벽 터치 운동)', activate: '골반 바깥쪽(중둔근)·허벅지 옆선 풀고 깨우기', integrate: '허리 꺾임 방지 & 코어 안정화 (데드버그·버드독)', tags: ['무릎', '스쿼트'] },
-            { id: 'single_leg_squat_knee', code: 'F18', region: 'KNEE_ANKLE_CORE', area: '무릎', regionLabel: '하지·코어', name: '한 발 스쿼트 시 무릎-발끝 일직선 유지', inhibit: '골반 바깥쪽(중둔근)·허벅지 옆선 풀고 깨우기', lengthen: '발목 굽힘(배굴) 가동성 늘리기 (벽 터치 운동)', activate: '골반 바깥쪽(중둔근)·허벅지 옆선 풀고 깨우기', integrate: '엉덩이 옆선·깊은 속근육 마사지볼로 풀기', tags: ['무릎', '한발'] },
-            { id: 'ankle_dorsiflexion_lunge', code: 'F19', region: 'KNEE_ANKLE_CORE', area: '발목', regionLabel: '하지·코어', name: '발목 유연성 (뒤꿈치 붙이고 무릎 앞으로 보내기)', inhibit: '허벅지 안쪽·종아리 근육 풀고 스쿼트 준비하기', lengthen: '발목 굽힘(배굴) 가동성 늘리기 (벽 터치 운동)', activate: '골반 바깥쪽(중둔근)·허벅지 옆선 풀고 깨우기', integrate: '고관절 앞쪽(사타구니 라인)·허리 긴장 풀기', tags: ['발목', '염좌', '종아리'] },
-            { id: 'core_anti_rotation_plank', code: 'F20', region: 'KNEE_ANKLE_CORE', area: '허리', regionLabel: '하지·코어', name: '플랭크·코어 버티기 지구력 (허리 꺾임 방지)', inhibit: '고관절 앞쪽(사타구니 라인)·허리 긴장 풀기', lengthen: '가슴 앞쪽·갈비뼈 주변 긴장 풀기', activate: '허리 꺾임 방지 & 코어 안정화 (데드버그·버드독)', integrate: '목·어깨 힘 빼고 날개뼈 밀어내는 감각 익히기', tags: ['코어', '플랭크', '허리'] }
+            { id: 'F01', name: '목 앞·뒤 가동', region: 'SPINE_THORAX', keywords: ['목', '거북목'] },
+            { id: 'F02', name: '목 좌우 회전', region: 'SPINE_THORAX', keywords: ['목', '승모근'] },
+            { id: 'F03', name: '등 펴기(굽은 등)', region: 'SPINE_THORAX', keywords: ['등', '라운드숄더', '견갑'] },
+            { id: 'F04', name: '갈비뼈 호흡 확장', region: 'SPINE_THORAX', keywords: ['갈비뼈', '호흡'] },
+            { id: 'F05', name: '허리 굽힘·펴기', region: 'SPINE_THORAX', keywords: ['허리', '요통'] },
+            { id: 'F06', name: '허리 옆·회전 균형', region: 'SPINE_THORAX', keywords: ['허리', '골반'] },
+            { id: 'F07', name: '날개뼈·어깨 움직임', region: 'SHOULDER_SCAPULA', keywords: ['날개뼈', '견갑', '어깨'] },
+            { id: 'F08', name: '팔 들기 정렬', region: 'SHOULDER_SCAPULA', keywords: ['어깨', '회전근개'] },
+            { id: 'F09', name: '앞가슴 열기', region: 'SHOULDER_SCAPULA', keywords: ['가슴', '어깨'] },
+            { id: 'F10', name: '팔꿈치 바깥 부담', region: 'SHOULDER_SCAPULA', keywords: ['팔꿈치', '테니스'] },
+            { id: 'F11', name: '팔꿈치 안쪽 부담', region: 'SHOULDER_SCAPULA', keywords: ['팔꿈치', '골프'] },
+            { id: 'F12', name: '골반 앞·뒤 기울기', region: 'HIP_PELVIS', keywords: ['골반', '허리'] },
+            { id: 'F13', name: '엉덩이 옆 지지', region: 'HIP_PELVIS', keywords: ['엉덩이', '골반'] },
+            { id: 'F14', name: '허벅지 뒤 당김', region: 'HIP_PELVIS', keywords: ['허벅지', '햄스트링'] },
+            { id: 'F15', name: '허벅지 바깥 당김', region: 'HIP_PELVIS', keywords: ['허벅지', '무릎'] },
+            { id: 'F16', name: '스쿼트 무릎 정렬', region: 'KNEE_ANKLE_CORE', keywords: ['무릎', '접시뼈'] },
+            { id: 'F17', name: '발목 앞으로 굽힘', region: 'KNEE_ANKLE_CORE', keywords: ['발목', '종아리'] },
+            { id: 'F18', name: '아킬레스·뒤꿈치 부담', region: 'KNEE_ANKLE_CORE', keywords: ['아킬레스', '발목'] },
+            { id: 'F19', name: '발바닥 아치 지지', region: 'KNEE_ANKLE_CORE', keywords: ['발바닥', '발목'] },
+            { id: 'F20', name: '한쪽 다리 균형', region: 'KNEE_ANKLE_CORE', keywords: ['균형', '골반'] }
         ];
 
-        const STORAGE_KEYS = {
-            LICENSE: 'rehab_pro_license_v7',
-            LICENSE_MIRROR: 'rehab_pro_license_mirror_v7',
-            LEGACY_LICENSES: ['rehab_pro_license_v6', 'rehab_pro_license_v5', 'rehab_pro_license', 'rehab_license'],
-            TERMS_CONSENT: 'rehab_pro_terms_consent_v715',
-            SUBJECTS: 'rehab_pro_subjects_v75',
-            ACTIVE_SUBJECT: 'rehab_pro_active_subject_v75',
-            DEMO_STARTED_AT: 'rehab_demo_started_at',
-            BYOK_KEY: 'rehab_pro_byok_gemini_key_v1',
-            BYOK_MODEL: 'rehab_pro_byok_gemini_model_v1'
+        const TAPING_LIBRARY = [
+            { id: 'T01', title: '목 옆·어깨 위 이완', category: 'SHORTENING', items: ['F01', 'F02'], start: '머리 뒤 아래선', end: '어깨 끝 뼈', tension: '공통 약~중 당김(영상 기준 확인 필요)', videoTitle: 'Kinesiology Taping for Upper Trapezius', videoUrl: 'http://www.youtube.com/watch?v=4oj5V-xZ2xE', matchNote: '영상 일치' },
+            { id: 'T02', title: '목 뒤 세로 지지', category: 'TENSION', items: ['F01', 'F03'], start: '등 위쪽 정중앙', end: '머리 뒤 아래선', tension: '공통 약한 당김', videoTitle: 'Kinesio Taping for Erector Cervical Muscles', videoUrl: 'http://www.youtube.com/watch?v=y9lyUfhBM2Y', matchNote: '영상 일치' },
+            { id: 'T03', title: '목 복합 감압·지지', category: 'PAIN', items: ['F01', 'F02'], start: '세로 지지선 + 가로 띠', end: '목 옆·위 끝단', tension: '공통 기준 적용', videoTitle: 'How To KT Tape a Neck', videoUrl: 'http://www.youtube.com/watch?v=QWQ2F9ySjEc', matchNote: '영상 일치' },
+            { id: 'T04', title: '앞가슴 열기 지지', category: 'SHORTENING', items: ['F09', 'F03'], start: '가슴 앞·중앙 부근', end: '어깨 앞쪽', tension: '공통 약한 당김', videoTitle: 'How to Tape Pectoralis Minor', videoUrl: 'http://www.youtube.com/watch?v=TXIl0-EOSh4', matchNote: '영상 일치' },
+            { id: 'T05', title: '어깨·회전근개 안정', category: 'TENSION', items: ['F08', 'F07'], start: '팔 바깥쪽 중간', end: '어깨 끝·위쪽', tension: '공통 중간 당김', videoTitle: 'KT Tape: Rotator Cuff Taping', videoUrl: 'http://www.youtube.com/watch?v=Ywb2UXxpk-Y', matchNote: '영상 일치' },
+            { id: 'T06', title: '날개뼈·어깨 복합 지지', category: 'TENSION', items: ['F03', 'F07'], start: '날개뼈 아래·안쪽', end: '어깨 끝·위쪽 복합', tension: '공통 기준(다방향 시연 반영)', videoTitle: '최악의 능형근 스트레칭 & 견갑골 테이핑법', videoUrl: 'http://www.youtube.com/watch?v=UTEMFasi0rI', matchNote: '다방향 일치' },
+            { id: 'T07', title: '등 옆·광배근 라인', category: 'SHORTENING', items: ['F03', 'F08'], start: '골반 위 옆선', end: '겨드랑이 뒤·어깨선', tension: '공통 약한 당김', videoTitle: 'Kinesiology taping for latissimus dorsi', videoUrl: 'http://www.youtube.com/watch?v=AmM9iVcJjTM', matchNote: '영상 일치' },
+            { id: 'T08', title: '팔꿈치 바깥 지지', category: 'PAIN', items: ['F10'], start: '손등·전완 바깥', end: '팔꿈치 바깥 뼈', tension: '공통 기준 적용', videoTitle: 'How to KT Tape Tennis Elbow', videoUrl: 'http://www.youtube.com/watch?v=RSjhPbcqhzo', matchNote: '영상 일치' },
+            { id: 'T09', title: '팔꿈치 안쪽 지지', category: 'PAIN', items: ['F11'], start: '전완 안쪽', end: '팔꿈치 안쪽 뼈', tension: '공통 기준 적용', videoTitle: 'STRENGTHTAPE Golfer\'s Elbow', videoUrl: 'http://www.youtube.com/watch?v=zC257lEE-RM', matchNote: '영상 일치' },
+            { id: 'T10', title: '허리 옆·골반 지지', category: 'TENSION', items: ['F06', 'F12'], start: '골반 위 뼈', end: '갈비뼈 아래·허리', tension: '공통 약~중 당김', videoTitle: 'Kinesiology Taping for Lower back, QL & SIJ', videoUrl: 'http://www.youtube.com/watch?v=a21oNF6C27w', matchNote: '영상 일치' },
+            { id: 'T11', title: '허리 감압·보호', category: 'PAIN', items: ['F05', 'F06'], start: '허리 세로 2줄 + 가로 띠', end: '허리 위·아래 끝단', tension: '공통 기준 적용', videoTitle: 'How To KT Tape Lower Back', videoUrl: 'http://www.youtube.com/watch?v=qS6Z98qP8rE', matchNote: '영상 일치' },
+            { id: 'T12', title: '엉덩이 옆·골반 균형', category: 'TENSION', items: ['F13', 'F20'], start: '골반 바깥 뼈', end: '엉덩이 위·옆선', tension: '공통 약~중 당김', videoTitle: 'How To Apply Taping To The Gluteus Medius Muscle', videoUrl: 'http://www.youtube.com/watch?v=Iddb3ne8Nwg', matchNote: '영상 일치' },
+            { id: 'T13', title: '허벅지 뒤 보호', category: 'SHORTENING', items: ['F14'], start: '무릎 뒤 아래', end: '엉덩이 아래 주름', tension: '공통 약한 당김', videoTitle: 'Effective K-Taping for Hamstring Injuries', videoUrl: 'http://www.youtube.com/watch?v=l1X9RjIlDBE', matchNote: '영상 일치' },
+            { id: 'T14', title: '허벅지 바깥 선 지지', category: 'SHORTENING', items: ['F15', 'F16'], start: '무릎 바깥 위', end: '골반 바깥쪽', tension: '공통 약한 당김', videoTitle: 'Runner\'s Knee & IT Band Syndrome', videoUrl: 'http://www.youtube.com/watch?v=0FwoBApDF54', matchNote: '영상 일치' },
+            { id: 'T15', title: '무릎 앞·접시뼈 지지', category: 'PAIN', items: ['F16'], start: '정강이 위', end: '무릎 앞 양측', tension: '공통 기준 적용', videoTitle: 'Kinesio Taping for PFPS', videoUrl: 'http://www.youtube.com/watch?v=NWSXhcb67-o', matchNote: '영상 일치' },
+            { id: 'T16', title: '종아리 지지', category: 'TENSION', items: ['F17', 'F18'], start: '발목 뒤 위', end: '무릎 뒤 아래', tension: '공통 약~중 당김', videoTitle: 'How to KT Tape Your Calf', videoUrl: 'http://www.youtube.com/watch?v=a00wtq9bNFs', matchNote: '영상 일치' },
+            { id: 'T17', title: '아킬레스 보호', category: 'PAIN', items: ['F18'], start: '뒤꿈치 아래·뒤', end: '종아리 중간', tension: '공통 기준 적용', videoTitle: 'KT Tape: Achilles Tendonitis Taping', videoUrl: 'http://www.youtube.com/watch?v=65QgcFqZK7s', matchNote: '영상 일치' },
+            { id: 'T18', title: '발바닥·발목 안정', category: 'PAIN', items: ['F19', 'F17', 'F20'], start: '발바닥·발목 안쪽', end: '바깥 복사뼈 감싸기', tension: '공통 기준 적용', videoTitle: 'Kinesio Taping for Plantar Fasciitis', videoUrl: 'http://www.youtube.com/watch?v=mSaHwRlT_aY', matchNote: '영상 일치' }
+        ];
+
+        function defaultScores() { return Object.fromEntries(ASSESSMENT_ITEMS.map(x => [x.id, 1])); }
+        let state = {
+            currentPage: 'eval',
+            tapingCategory: 'ALL',
+            activeSubjectId: 'subj-1',
+            subjects: [{ id: 'subj-1', name: '김민수', complaint: '어깨 말림 · 허리 뻐근함', painNrs: 4, scores: defaultScores() }]
         };
-        const FREE_DEMO_DURATION_MS = 2 * 24 * 60 * 60 * 1000;
-        const DEFAULT_LICENSE_DAYS = 365;
 
-        let currentPage = 'eval', currentRegionFilter = 'ALL', currentTapingCategory = 'ALL', currentTapingArea = 'ALL', tapingSortRecommended = true, highlightedTapingId = null, pendingDeleteSubjectId = null, memoryLicenseCache = null;
-
-        function recommendTapingForSubject(subj) {
-            const scores = subj.scores || {}, nrs = Number(subj.painNrs || 0), memo = `${subj.complaint || ''} ${subj.history || ''} ${subj.specialContext?.scenario || ''} ${subj.specialContext?.notes || ''}`.toLowerCase();
-            const areaScores = { 목: 0, 어깨: 0, 팔꿈치: 0, 허리: 0, 무릎: 0, 발목: 0 };
-            const reasons = { 목: [], 어깨: [], 팔꿈치: [], 허리: [], 무릎: [], 발목: [] };
-            ASSESSMENT_ITEMS.forEach(item => {
-                const sc = Number(scores[item.id] ?? 2);
-                if (sc <= 1) { areaScores[item.area] += sc === 0 ? 4 : 2.5; reasons[item.area].push(`${item.code}(${sc}점)`); }
+        function loadState() {
+            try { const raw = localStorage.getItem(STORAGE_KEY); if (raw) state = { ...state, ...JSON.parse(raw) }; } catch (_) {}
+        }
+        function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {} }
+        function getSubject() { return state.subjects.find(s => s.id === state.activeSubjectId) || state.subjects[0]; }
+        function createNewSubject() {
+            const id = 'subj-' + Date.now();
+            state.subjects.push({ id, name: '새 회원 ' + (state.subjects.length + 1), complaint: '', painNrs: 0, scores: defaultScores() });
+            state.activeSubjectId = id;
+            saveState(); renderAll();
+        }
+        function updateCurrentSubjectField(k, v) { getSubject()[k] = v; saveState(); renderSubjects(); renderReport(); }
+        function setScore(id, v) { getSubject().scores[id] = v; saveState(); renderAssessment(); renderReport(); renderTaping(); }
+        function setTapingCategory(cat) {
+            state.tapingCategory = cat;
+            document.querySelectorAll('.tcat-btn').forEach(b => {
+                const active = b.dataset.tcat === cat;
+                b.className = 'tcat-btn px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ' + (active ? 'bg-[#0F2942] text-white' : 'bg-slate-100 text-slate-700');
             });
-            const kwMap = [
-                { area: '목', kws: ['목', '거북목', '경추', '승모'] },
-                { area: '어깨', kws: ['어깨', '견갑', '날개뼈', '동결견', '오버헤드'] },
-                { area: '팔꿈치', kws: ['팔꿈치', '손목', '전완', '상과'] },
-                { area: '허리', kws: ['허리', '요추', '골반', '산후', '좌식'] },
-                { area: '무릎', kws: ['무릎', '슬개', '스쿼트'] },
-                { area: '발목', kws: ['발목', '염좌', '종아리', '아킬레스'] }
-            ];
-            kwMap.forEach(({ area, kws }) => { if (kws.some(k => memo.includes(k))) { areaScores[area] += 3; reasons[area].push('특이사항 키워드'); } });
-            const preferredCat = nrs >= 6 ? 'PAIN' : (memo.includes('단축') || memo.includes('뻐근') || memo.includes('긴장')) ? 'SHORTENING' : 'TENSION';
-            const ranked = TAPING_LIBRARY.map(t => {
-                let weight = areaScores[t.area] || 0;
-                if (t.category === preferredCat) weight += 2.5;
-                if (nrs >= 6 && t.category === 'PAIN') weight += 2;
-                const reasonList = Array.from(new Set(reasons[t.area] || []));
-                const reasonText = reasonList.length ? `${reasonList.slice(0, 2).join('·')} 반영` : (nrs >= 6 ? 'NRS 고점 통증 완화 우선' : '기본 균형 보완');
-                return { taping: t, weight, reasonText };
-            }).sort((a, b) => b.weight - a.weight);
-            const safetyNote = nrs >= 6 ? `현재 통증 NRS ${nrs}/10으로 '통증 완화(PAIN)' 우선 추천 중입니다. 신경 증상·급성 부종 시 의료기관 진료를 우선하세요.` : `평가 점수·특이사항·NRS(${nrs}/10) 기반 참고용 후보입니다. 피부 자극·저림 시 즉시 제거하세요.`;
-            return { ranked, top3: ranked.slice(0, 3), preferredCat, safetyNote };
+            renderTaping();
         }
-
-        function jumpToRecommendedTaping() {
-            const rec = recommendTapingForSubject(getCurrentSubject());
-            highlightedTapingId = rec.top3[0]?.taping?.id || null;
-            tapingSortRecommended = true;
-            currentTapingCategory = 'ALL';
-            currentTapingArea = 'ALL';
-            switchWorkspacePage('taping');
+        function enterWorkspace(page) {
+            document.getElementById('landingPage').classList.add('hidden');
+            document.getElementById('workspacePage').classList.remove('hidden');
+            switchWorkspacePage(page || 'eval');
         }
-        function focusTapingCard(id) { highlightedTapingId = id; currentTapingCategory = 'ALL'; currentTapingArea = 'ALL'; switchWorkspacePage('taping'); }
-        function toggleTapingSortMode() { tapingSortRecommended = !tapingSortRecommended; renderTapingLibrary(); }
-
-        function syncBusinessRegDisplay() { const text = (BUSINESS_REG_NO || '').trim() || '미입력 (발급 후 입력)'; document.querySelectorAll('.biz-reg-display').forEach(el => { el.textContent = text; }); }
-        function openTermsModal() { document.getElementById('termsModal')?.classList.remove('hidden'); lucide.createIcons(); }
-        function closeTermsModal() { document.getElementById('termsModal')?.classList.add('hidden'); }
-        function recordTermsConsent(source) { const rec = { agreed: true, version: TERMS_VERSION, source, agreedAt: new Date().toISOString() }; try { localStorage.setItem(STORAGE_KEYS.TERMS_CONSENT, JSON.stringify(rec)); } catch (_) {} return rec; }
-        function getTermsConsent() { try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.TERMS_CONSENT) || 'null'); } catch (_) { return null; } }
-        function isPaidLicensed() { return Boolean(getLicenseValidity().valid); }
-        function copyInquiryEmail() { navigator.clipboard?.writeText(INQUIRY_EMAIL).then(() => showToast(`${INQUIRY_EMAIL} 복사됨`, 'success')); }
-
-        function getByokConfig() { return { key: (localStorage.getItem(STORAGE_KEYS.BYOK_KEY) || '').trim(), model: localStorage.getItem(STORAGE_KEYS.BYOK_MODEL) || 'gemini-2.5-flash' }; }
-        function openApiModal() { const c = getByokConfig(); document.getElementById('byokApiKeyInput').value = c.key; document.getElementById('byokModelSelect').value = c.model; document.getElementById('apiModal').classList.remove('hidden'); lucide.createIcons(); }
-        function closeApiModal() { document.getElementById('apiModal').classList.add('hidden'); }
-        function saveByokApiKey() { const key = (document.getElementById('byokApiKeyInput').value || '').trim(); const model = document.getElementById('byokModelSelect').value || 'gemini-2.5-flash'; if (!key) return showToast('API 키를 입력해 주세요.', 'error'); localStorage.setItem(STORAGE_KEYS.BYOK_KEY, key); localStorage.setItem(STORAGE_KEYS.BYOK_MODEL, model); syncAiStatusBadge(); closeApiModal(); showToast('BYOK Gemini API 키가 저장되었습니다.', 'success'); }
-        function clearByokApiKey() { localStorage.removeItem(STORAGE_KEYS.BYOK_KEY); syncAiStatusBadge(); showToast('BYOK 키가 삭제되었습니다.', 'info'); }
-
-        function syncAiStatusBadge() {
-            const paid = isPaidLicensed(), c = getByokConfig(), b = document.getElementById('aiEngineStatusBadge'), btn = document.getElementById('apiKeyStatusBtn'), lbl = document.getElementById('specialAiBtnLabel'), icon = document.getElementById('specialAiLockIcon');
-            if (!paid) { if (b) { b.innerText = '유료 전용 잠금'; b.className = 'text-[11px] font-mono-num px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200'; } if (lbl) lbl.innerText = 'AI 특수상황·소도구 분석 (유료)'; if (icon) icon.setAttribute('data-lucide', 'lock'); if (btn) btn.innerText = c.key ? 'AI 키 (잠금)' : 'AI 키'; lucide.createIcons(); return; }
-            if (lbl) lbl.innerText = 'AI 특수상황·소도구 분석'; if (icon) icon.setAttribute('data-lucide', 'sparkles');
-            if (b) { b.innerText = c.key ? `BYOK 연결됨 (${c.model})` : 'BYOK 미설정 (내장 엔진 대기)'; b.className = 'text-[11px] font-mono-num px-2.5 py-1 rounded-full bg-teal-50 text-teal-800 border border-teal-200'; }
-            if (btn) btn.innerText = c.key ? 'AI 키 ✓' : 'AI 키'; lucide.createIcons();
+        function backToLanding() {
+            document.getElementById('workspacePage').classList.add('hidden');
+            document.getElementById('landingPage').classList.remove('hidden');
         }
-
-        function buildLocalSpecialCare(subj) {
-            const ctx = subj.specialContext || { scenario: '장시간 좌식·모니터 업무', props: '폼롤러, 마사지볼, 미니밴드', notes: '' };
-            const preset = SPECIAL_CARE_PRESETS[ctx.scenario] || SPECIAL_CARE_PRESETS['장시간 좌식·모니터 업무'];
-            const notes = (ctx.notes || '').trim(), linkedExtra = notes ? `${preset.linked} · 특이사항(${notes}) 고려` : preset.linked, propsText = (ctx.props || '').trim();
-            const customPropLine = propsText ? `<div class="p-2.5 rounded-lg bg-white border border-slate-200"><strong>선택 소도구(${escapeHtml(propsText)}):</strong> 회차 전·후 저부하 정렬 1~2세트.</div>` : '';
-            return { source: '내장 신뢰도 엔진', primary: preset.primary, linked: linkedExtra, propsHtml: preset.props.map(p => `<div class="p-2.5 rounded-lg bg-white border border-slate-200"><span class="font-bold text-indigo-900">[${escapeHtml(p.tool)}]</span> ${escapeHtml(p.action)}</div>`).join('') + customPropLine };
+        function switchWorkspacePage(page) {
+            state.currentPage = page;
+            document.querySelectorAll('.ws-page').forEach(el => el.classList.toggle('hidden', el.id !== 'page-' + page));
+            document.querySelectorAll('[data-page-btn]').forEach(btn => btn.classList.toggle('is-active', btn.dataset.pageBtn === page));
+            saveState(); renderAll();
         }
-
-        async function runSpecialContextAiCare() {
-            if (!isPaidLicensed()) { openExpiredNoticeModal(false, '특수상황·소도구 AI 분석은 유료 정품 인증 회원 전용입니다. 문의: rehebpro@gmail.com'); return; }
-            const s = getCurrentSubject(), ctx = s.specialContext || { scenario: '장시간 좌식·모니터 업무', props: '폼롤러, 마사지볼, 미니밴드', notes: '' }, byok = getByokConfig(), box = document.getElementById('specialAiResultBox');
-            box.innerHTML = `<div class="text-indigo-900 font-semibold">특수상황 주·연관부위 및 소도구 프로토콜 분석 중...</div>`;
-            if (!byok.key) { renderSpecialAiBox(buildLocalSpecialCare(s), ctx); showToast('BYOK 키 미설정으로 내장 엔진 결과를 표시했습니다.', 'info'); return; }
-            try {
-                const prompt = `20항목 평가와 별개로 특수상황 신체정보만 기준으로 주된 부위, 연관 부위, 소도구 실행방법 3가지를 JSON(primary, linked, props:[{tool,action}])으로 답하세요.\n상황:${ctx.scenario}\n소도구:${ctx.props}\n메모:${ctx.notes}`;
-                const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(byok.model)}:generateContent?key=${encodeURIComponent(byok.key)}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: 'application/json' } }) });
-                if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-                const data = await resp.json(), parsed = JSON.parse(data?.candidates?.[0]?.content?.parts?.[0]?.text || '{}');
-                const propsHtml = Array.isArray(parsed.props) ? parsed.props.map(p => `<div class="p-2.5 rounded-lg bg-white border border-slate-200"><span class="font-bold text-indigo-900">[${escapeHtml(p.tool || '소도구')}]</span> ${escapeHtml(p.action || '')}</div>`).join('') : buildLocalSpecialCare(s).propsHtml;
-                renderSpecialAiBox({ source: `Gemini BYOK (${byok.model})`, primary: parsed.primary || buildLocalSpecialCare(s).primary, linked: parsed.linked || buildLocalSpecialCare(s).linked, propsHtml }, ctx);
-                showToast('BYOK AI 특수상황 분석이 완료되었습니다.', 'success');
-            } catch (err) { renderSpecialAiBox(buildLocalSpecialCare(s), ctx); showToast(`AI 폴백(${err.message}) · 내장 엔진 표시`, 'warning'); }
+        function generateClinicalAnalysis(notify) {
+            renderReport(); renderTaping();
+            if (notify) {
+                const el = document.createElement('div');
+                el.className = 'px-3.5 py-2 rounded-xl bg-[#0F2942] text-white text-xs font-semibold';
+                el.textContent = '평가 기준 추천과 18종 테이핑을 갱신했습니다.';
+                document.getElementById('toastContainer').appendChild(el);
+                setTimeout(() => el.remove(), 2200);
+            }
         }
-
-        function renderSpecialAiBox(res, ctx) {
-            const s = getCurrentSubject(), updatedAt = new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
-            const list = loadSubjects(), idx = list.findIndex(x => x.id === s.id);
-            if (idx !== -1) { list[idx].lastSpecialCare = { ...res, scenario: ctx.scenario, updatedAt }; saveSubjects(list); }
-            document.getElementById('specialAiResultBox').innerHTML = `<div class="flex items-center justify-between gap-2 flex-wrap"><div class="font-bold text-slate-900">${escapeHtml(ctx.scenario)} · 맞춤 케어 (${escapeHtml(res.source)})</div><span class="text-[10px] font-mono-num text-slate-500">갱신 ${escapeHtml(updatedAt)}</span></div><div class="grid grid-cols-1 md:grid-cols-2 gap-2.5"><div class="p-2.5 rounded-lg bg-indigo-50/70 border border-indigo-200/70"><strong>주된 부위:</strong> ${escapeHtml(res.primary)}</div><div class="p-2.5 rounded-lg bg-teal-50/70 border border-teal-200/70"><strong>연관 부위:</strong> ${escapeHtml(res.linked)}</div></div><div class="grid grid-cols-1 md:grid-cols-3 gap-2">${res.propsHtml}</div>`;
+        function scoreTaping(t, subj) {
+            let s = 0;
+            t.items.forEach(id => { const v = subj.scores[id] ?? 2; s += v === 0 ? 4 : v === 1 ? 3 : v === 2 ? 1 : 0; });
+            const text = (subj.complaint || '').toLowerCase();
+            if (text && t.items.some(id => (ASSESSMENT_ITEMS.find(a => a.id === id)?.keywords || []).some(k => text.includes(k)))) s += 2;
+            return s;
         }
-
-        function updateSpecialContextField(field, val) {
-            if (!isPaidLicensed()) { openExpiredNoticeModal(false, '특수상황 입력·분석은 유료 정품 인증 회원 전용입니다. 문의: rehebpro@gmail.com'); renderClinicalReport(false); return; }
-            const list = loadSubjects(), idx = list.findIndex(s => s.id === getActiveSubjectId()); if (idx === -1) return;
-            list[idx].specialContext = list[idx].specialContext || { scenario: '장시간 좌식·모니터 업무', props: '폼롤러, 마사지볼, 미니밴드', notes: '' };
-            list[idx].specialContext[field] = val; saveSubjects(list); renderClinicalReport(false);
+        function renderSubjects() {
+            const box = document.getElementById('subjectListContainer');
+            box.innerHTML = state.subjects.map(s => `<button type="button" onclick="state.activeSubjectId='${s.id}';saveState();renderAll();" class="w-full text-left px-3 py-2 rounded-xl border text-xs cursor-pointer ${s.id === getSubject().id ? 'bg-teal-50 border-teal-300 font-bold text-teal-900' : 'bg-white border-slate-200 text-slate-700'}">${s.name} (NRS ${s.painNrs})</button>`).join('');
+            const subj = getSubject();
+            document.getElementById('subjName').value = subj.name;
+            document.getElementById('subjComplaint').value = subj.complaint;
+            document.getElementById('subjPain').value = subj.painNrs;
+            document.getElementById('subjPainValue').textContent = subj.painNrs + ' / 10';
         }
-
-        function detectDeviceMode() { const w = window.innerWidth, m = w >= 1024 ? 'desktop' : (w >= 768 ? 'tablet' : 'mobile'); document.documentElement.dataset.device = m; const b = document.getElementById('deviceModeBadge'); if (b) b.innerText = m.toUpperCase(); }
-        function switchWorkspacePage(page) { currentPage = page; ['eval', 'report', 'taping', 'photos'].forEach(p => document.getElementById(`page-${p}`)?.classList.toggle('hidden', p !== page)); document.querySelectorAll('.page-tab-btn').forEach(btn => btn.className = btn.dataset.pageBtn === page ? 'page-tab-btn is-active px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-transparent cursor-pointer' : 'page-tab-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-transparent text-slate-600 cursor-pointer'); document.querySelectorAll('.m-page-btn').forEach(btn => btn.className = btn.dataset.mpage === page ? 'm-page-btn flex flex-col items-center gap-0.5 px-2 py-1.5 rounded-xl text-[10px] font-semibold bg-[#0F2942] text-white cursor-pointer' : 'm-page-btn flex flex-col items-center gap-0.5 px-2 py-1.5 rounded-xl text-[10px] font-semibold text-slate-500 cursor-pointer'); if (page === 'taping') renderTapingLibrary(); if (page === 'photos') renderPhotoWorkspace(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
-        function escapeHtml(str) { return String(str ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
-        function showToast(message, type = 'info') { const c = document.getElementById('toastContainer'); if (!c) return; const map = { success: 'bg-emerald-900 text-white border-emerald-700', error: 'bg-rose-900 text-white border-rose-700', warning: 'bg-amber-800 text-white border-amber-700', info: 'bg-[#0F2942] text-white border-slate-700' }; const t = document.createElement('div'); t.className = `px-4 py-2.5 rounded-xl border text-xs font-medium shadow-lg ${map[type] || map.info}`; t.innerText = message; c.appendChild(t); setTimeout(() => t.remove(), 2800); }
-
-        function saveLicenseToIndexedDB(ser) { try { if (!('indexedDB' in window)) return; const req = indexedDB.open('rehab_pro_auth_db', 1); req.onupgradeneeded = () => req.result.createObjectStore('kv'); req.onsuccess = () => req.result.transaction('kv', 'readwrite').objectStore('kv').put(ser, 'license_v1'); } catch (_) {} }
-        function hydrateLicenseFromIndexedDB() { try { if (!('indexedDB' in window)) return; const req = indexedDB.open('rehab_pro_auth_db', 1); req.onupgradeneeded = () => req.result.createObjectStore('kv'); req.onsuccess = () => { const g = req.result.transaction('kv', 'readonly').objectStore('kv').get('license_v1'); g.onsuccess = () => { const raw = g.result; if (!raw || getLicenseData()) return; try { const p = JSON.parse(raw); if (isValidLicenseKeyInput(p?.key)) { memoryLicenseCache = p; localStorage.setItem(STORAGE_KEYS.LICENSE, raw); localStorage.setItem(STORAGE_KEYS.LICENSE_MIRROR, raw); syncAllLicenseUI(); } } catch (_) {} }; }; } catch (_) {} }
-        function isValidLicenseKeyInput(k) { return typeof k === 'string' && /^[A-Z0-9][A-Z0-9_-]{5,39}$/.test(k.trim().toUpperCase()); }
-        function inferDaysFromKey(k) { if (/-UNL(-|$)|-PERM(-|$)|-LIFE(-|$)/.test(k)) return null; const m = k.match(/-(\d{1,4})D(-|$)/); return m ? Math.max(1, parseInt(m[1], 10)) : DEFAULT_LICENSE_DAYS; }
-        function computeLicenseRecord(rawKey, orgName, planMode = 'AUTO', customExpireDate = '', consent = null) { const cleanKey = (rawKey || '').trim().toUpperCase(), now = Date.now(); let expiresAt = null, days = null; if (customExpireDate) { const end = new Date(`${customExpireDate}T23:59:59.999`).getTime(); if (Number.isFinite(end)) { expiresAt = end; days = Math.max(1, Math.ceil((end - now) / 86400000)); } } else if (planMode === 'UNLIMITED') { expiresAt = null; days = null; } else if (planMode !== 'AUTO') { days = Math.max(1, parseInt(planMode, 10) || DEFAULT_LICENSE_DAYS); expiresAt = now + days * 86400000; } else { days = inferDaysFromKey(cleanKey); expiresAt = days === null ? null : now + days * 86400000; } return { key: cleanKey, org: (orgName || '').trim() || '임상·트레이닝 센터', activatedAt: new Date(now).toISOString(), days, expiresAt, consent }; }
-        function getLicenseData() { const candidates = [localStorage.getItem(STORAGE_KEYS.LICENSE), localStorage.getItem(STORAGE_KEYS.LICENSE_MIRROR), ...STORAGE_KEYS.LEGACY_LICENSES.map(k => localStorage.getItem(k)), (window.name && window.name.startsWith('REHAB_LIC:')) ? window.name.slice('REHAB_LIC:'.length) : null].filter(Boolean); for (const raw of candidates) { try { const p = JSON.parse(raw); if (isValidLicenseKeyInput(p?.key)) { const n = { ...p, key: p.key.trim().toUpperCase() }; memoryLicenseCache = n; const ser = JSON.stringify(n); localStorage.setItem(STORAGE_KEYS.LICENSE, ser); localStorage.setItem(STORAGE_KEYS.LICENSE_MIRROR, ser); return n; } } catch (_) {} } return memoryLicenseCache; }
-        function getLicenseValidity() { const lic = getLicenseData(); if (!lic) return { valid: false, expired: false, data: null, remainingDays: null }; if (lic.expiresAt === null || lic.expiresAt === undefined) return { valid: true, expired: false, data: lic, remainingDays: null }; const diff = Number(lic.expiresAt) - Date.now(); return diff <= 0 ? { valid: false, expired: true, data: lic, remainingDays: 0 } : { valid: true, expired: false, data: lic, remainingDays: Math.max(1, Math.ceil(diff / 86400000)) }; }
-        function saveLicense(key, orgName, planMode = 'AUTO', customExpireDate = '', source = 'modal') { const cleanKey = (key || '').trim().toUpperCase(); if (!isValidLicenseKeyInput(cleanKey)) { showToast('라이선스 키 형식을 확인해 주세요.', 'error'); return false; } const consent = recordTermsConsent(source); const rec = computeLicenseRecord(cleanKey, orgName, planMode, customExpireDate, consent), ser = JSON.stringify(rec); memoryLicenseCache = rec; localStorage.setItem(STORAGE_KEYS.LICENSE, ser); localStorage.setItem(STORAGE_KEYS.LICENSE_MIRROR, ser); try { window.name = 'REHAB_LIC:' + ser; } catch (_) {} saveLicenseToIndexedDB(ser); syncAllLicenseUI(); showToast('약관 동의 기록 및 정품 라이선스가 저장되었습니다.', 'success'); return true; }
-        function clearSavedLicense() { memoryLicenseCache = null; localStorage.removeItem(STORAGE_KEYS.LICENSE); localStorage.removeItem(STORAGE_KEYS.LICENSE_MIRROR); STORAGE_KEYS.LEGACY_LICENSES.forEach(k => localStorage.removeItem(k)); try { if (window.name && window.name.startsWith('REHAB_LIC:')) window.name = ''; } catch (_) {} syncAllLicenseUI(); showToast('인증이 해제되었습니다.', 'info'); }
-        function handleLandingLicenseSubmit(e) { e.preventDefault(); if (!document.getElementById('landingTermsAgreeCheck')?.checked) { showToast('서비스 이용약관 및 정책 동의 체크가 필요합니다.', 'error'); return; } if (saveLicense(document.getElementById('landingLicenseInput').value, document.getElementById('landingOrgInput').value, document.getElementById('landingPlanDaysSelect')?.value || 'AUTO', document.getElementById('landingCustomExpireDate')?.value || '', 'landing')) enterWorkspace('eval'); }
-        function handleModalLicenseSubmit(e) { e.preventDefault(); if (!document.getElementById('modalTermsAgreeCheck')?.checked) { showToast('서비스 이용약관 및 정책 동의 체크가 필요합니다.', 'error'); return; } if (saveLicense(document.getElementById('modalLicenseInput').value, document.getElementById('modalOrgInput').value, document.getElementById('modalPlanDaysSelect')?.value || 'AUTO', document.getElementById('modalCustomExpireDate')?.value || '', 'modal')) closeLicenseModal(); }
-        function formatExpireText(lic) { return !lic ? '' : (lic.expiresAt === null || lic.expiresAt === undefined ? '무제한' : new Date(Number(lic.expiresAt)).toLocaleDateString('ko-KR')); }
-        function openLicenseModal() { const st = getLicenseValidity(), lic = st.data, demo = getDemoStatus(), consent = getTermsConsent(); document.getElementById('modalOrgInput').value = lic?.org || ''; document.getElementById('modalLicenseInput').value = lic?.key || ''; document.getElementById('modalCustomExpireDate').value = lic?.expiresAt ? new Date(Number(lic.expiresAt)).toISOString().slice(0, 10) : ''; document.getElementById('modalTermsAgreeCheck').checked = Boolean(consent?.agreed); const consentTxt = consent?.agreedAt ? ` · 약관동의 ${new Date(consent.agreedAt).toLocaleDateString('ko-KR')}` : ''; document.getElementById('modalCurrentLicenseInfo').innerHTML = st.valid && lic ? `<strong class="text-emerald-700">● 정품 인증 유지 중</strong> · ${escapeHtml(lic.key)} · 만료 ${formatExpireText(lic)}${consentTxt}` : st.expired && lic ? `<strong class="text-rose-700">● 기간 만료</strong> · ${escapeHtml(lic.key)}` : `<strong class="text-amber-700">● ${demo.expired ? '체험 종료' : '체험판 (1회차 제한 · AI 잠금)'}</strong>`; document.getElementById('licenseModal').classList.remove('hidden'); lucide.createIcons(); }
-        function closeLicenseModal() { document.getElementById('licenseModal').classList.add('hidden'); }
-        function openExpiredNoticeModal(isExp, customDesc = '') { document.getElementById('demoLimitTitle').innerText = isExp ? '라이선스 이용 기간이 만료되었습니다' : '유료 정품 인증이 필요한 기능입니다'; if (customDesc) document.getElementById('demoLimitDesc').innerText = customDesc; document.getElementById('demoLimitModal').classList.remove('hidden'); }
-        function closeDemoLimitModal() { document.getElementById('demoLimitModal').classList.add('hidden'); }
-        function getDemoStartTimestamp() { const raw = parseInt(localStorage.getItem(STORAGE_KEYS.DEMO_STARTED_AT) || '0', 10); return Number.isFinite(raw) && raw > 0 ? raw : 0; }
-        function ensureDemoStartTimestamp() { let s = getDemoStartTimestamp(); if (!s) { s = Date.now(); localStorage.setItem(STORAGE_KEYS.DEMO_STARTED_AT, String(s)); } syncDemoBannerUI(); return s; }
-        function getDemoStatus() { const s = getDemoStartTimestamp(); if (!s) return { active: false, expired: false, remainingHours: 48 }; const diff = (s + FREE_DEMO_DURATION_MS) - Date.now(); return diff <= 0 ? { active: false, expired: true, remainingHours: 0 } : { active: true, expired: false, remainingHours: Math.max(1, Math.ceil(diff / 3600000)) }; }
-        function syncDemoBannerUI() { const st = getLicenseValidity(), demo = getDemoStatus(), b = document.getElementById('workspaceDemoBanner'), t = document.getElementById('workspaceDemoText'); if (st.valid) { b?.classList.add('hidden'); return; } b?.classList.remove('hidden'); if (t) t.innerText = st.expired ? `라이선스(${st.data?.key || ''})가 만료되었습니다.` : demo.active ? `체험판 (약 ${demo.remainingHours}시간 남음) · 리포트 1회차 제한 · 특수상황 AI 잠금` : '체험판 모드: 리포트 1회차까지만 이용 가능하며 특수상황 AI는 유료 전용입니다.'; }
-        function syncAllLicenseUI() { syncBusinessRegDisplay(); const st = getLicenseValidity(), demo = getDemoStatus(), badge = document.getElementById('landingLicenseBadge'), title = document.getElementById('landingAuthStatusTitle'), org = document.getElementById('headerOrgLabel'), pill = document.getElementById('workspaceLicensePill'); if (st.valid && st.data) { const rem = st.remainingDays === null ? '무제한' : `${st.remainingDays}일 남음`; if (badge) badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span>정품 인증 (${rem})</span>`; if (title) title.innerText = `라이선스 활성화됨 · ${st.data.org} (${rem})`; if (org) org.innerText = `${st.data.org} (${rem})`; if (pill) pill.innerText = `PRO · ${rem}`; } else { if (badge) badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500"></span><span>${demo.expired ? '체험 종료' : '체험(1회차)'}</span>`; if (title) title.innerText = demo.expired ? '2일 무료체험 종료' : '현재 체험/미인증 상태 (1회차 제한 · AI 잠금)'; if (org) org.innerText = '체험판'; if (pill) pill.innerText = '체험(1회차)'; } syncDemoBannerUI(); syncAiStatusBadge(); }
-
-        function buildBackupPayload() { return JSON.stringify({ app: 'REHAB_PRO', version: '7.16', businessRegNo: BUSINESS_REG_NO || '', termsConsent: getTermsConsent(), exportedAt: new Date().toISOString(), license: getLicenseData(), subjects: loadSubjects() }, null, 2); }
-        function downloadBackupFile() { const blob = new Blob([buildBackupPayload()], { type: 'application/json;charset=utf-8' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `rehab-pro-backup-${new Date().toISOString().slice(0, 10)}.json`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000); showToast('백업 파일이 다운로드되었습니다.', 'success'); }
-        function triggerDirectRestore() { document.getElementById('directRestoreFileInput').click(); }
-        function handleDirectRestoreFile(e) { const f = e.target.files?.[0]; if (!f) return; const reader = new FileReader(); reader.onload = ev => { try { const parsed = JSON.parse(ev.target?.result || ''); const list = Array.isArray(parsed) ? parsed : parsed?.subjects; if (!Array.isArray(list) || !list.length) throw new Error(); saveSubjects(list); setActiveSubjectId(list[0].id); if (parsed?.termsConsent?.agreed) localStorage.setItem(STORAGE_KEYS.TERMS_CONSENT, JSON.stringify(parsed.termsConsent)); if (parsed?.license && isValidLicenseKeyInput(parsed.license.key)) { const ser = JSON.stringify({ ...parsed.license, key: parsed.license.key.trim().toUpperCase() }); memoryLicenseCache = JSON.parse(ser); localStorage.setItem(STORAGE_KEYS.LICENSE, ser); localStorage.setItem(STORAGE_KEYS.LICENSE_MIRROR, ser); saveLicenseToIndexedDB(ser); } syncWorkspaceUI(); showToast('백업 파일이 복원되었습니다.', 'success'); } catch (_) { showToast('올바른 백업 파일이 아닙니다.', 'error'); } }; reader.readAsText(f); e.target.value = ''; }
-
-        function createDefaultScores(v = 2) { const o = {}; ASSESSMENT_ITEMS.forEach(i => o[i.id] = v); return o; }
-        function buildSessionsForPlan(weeks, subj) { const totalSessions = weeks * 2, base = analyzeBiomechanics(subj), pool = Array.from(new Set([...base.protocol.flatMap(p => p.items), ...EXERCISE_POOL])); return Array.from({ length: totalSessions }, (_, idx) => { const i = idx + 1, ratio = i / totalSessions, phase = ratio <= 0.25 ? '초기 안정화·통증 진정' : ratio <= 0.6 ? '가동성 확장·근활성' : ratio <= 0.9 ? '통합 동작·부하 증량' : '최종 재평가·유지 통합', offset = (i - 1) * 2; return { sessionNo: i, week: Math.ceil(i / 2), phase, exercises: [pool[offset % pool.length], pool[(offset + 3) % pool.length], pool[(offset + 6) % pool.length], pool[(offset + 9) % pool.length]], completed: false, memo: i === totalSessions ? '최종 회차: 전·후 사진 모아보기 및 20항목 재평가 권장' : '', photos: [] }; }); }
-        function ensureSubjectSessions(subj) { const weeks = Number(subj.planWeeks) || 8, expectedCount = weeks * 2; if (!Array.isArray(subj.sessions) || subj.sessions.length !== expectedCount) { const oldMap = new Map((subj.sessions || []).map(s => [s.sessionNo, s])); subj.sessions = buildSessionsForPlan(weeks, subj).map(s => { const prev = oldMap.get(s.sessionNo); return prev ? { ...s, completed: Boolean(prev.completed), memo: prev.memo || s.memo, photos: Array.isArray(prev.photos) ? prev.photos : [] } : s; }); } if (typeof subj.currentSessionIndex !== 'number' || subj.currentSessionIndex < 0 || subj.currentSessionIndex >= subj.sessions.length) subj.currentSessionIndex = 0; if (!isPaidLicensed() && subj.currentSessionIndex > TRIAL_MAX_SESSION_INDEX) subj.currentSessionIndex = TRIAL_MAX_SESSION_INDEX; if (!subj.specialContext) subj.specialContext = { scenario: '장시간 좌식·모니터 업무', props: '폼롤러, 마사지볼, 미니밴드', notes: '' }; return subj; }
-        function getInitialSubjects() { return [ensureSubjectSessions({ id: 'subj-sample-1', name: '김민수', age: 34, gender: '남성', evalDate: new Date().toISOString().slice(0, 10), complaint: '좌측 어깨 거상 시 승모근 긴장, 장시간 좌식 후 요추 뻐근함', painNrs: 3, history: '우측 발목 염좌 과거력, 좌측 견갑 비대칭', planWeeks: 8, currentSessionIndex: 0, specialContext: { scenario: '장시간 좌식·모니터 업무', props: '폼롤러, 마사지볼, 미니밴드', notes: '' }, scores: { ...createDefaultScores(2), cervical_flex_posture: 1, thoracic_extension: 1, scapular_upward_rot: 1, hip_extension_glute: 1, ankle_dorsiflexion_lunge: 1 }, sessions: [] })]; }
-        function loadSubjects() { try { const raw = localStorage.getItem(STORAGE_KEYS.SUBJECTS); if (!raw) { const init = getInitialSubjects(); saveSubjects(init); return init; } const p = JSON.parse(raw); return Array.isArray(p) && p.length ? p.map(ensureSubjectSessions) : getInitialSubjects(); } catch (_) { return getInitialSubjects(); } }
-        function saveSubjects(list) { try { localStorage.setItem(STORAGE_KEYS.SUBJECTS, JSON.stringify(list)); } catch (_) { showToast('저장 공간이 부족합니다.', 'warning'); } }
-        function getActiveSubjectId() { const list = loadSubjects(), s = localStorage.getItem(STORAGE_KEYS.ACTIVE_SUBJECT); return s && list.some(x => x.id === s) ? s : list[0].id; }
-        function setActiveSubjectId(id) { localStorage.setItem(STORAGE_KEYS.ACTIVE_SUBJECT, id); }
-        function getCurrentSubject() { return ensureSubjectSessions(loadSubjects().find(s => s.id === getActiveSubjectId()) || loadSubjects()[0]); }
-        function calculateTotalScore(subj) { return ASSESSMENT_ITEMS.reduce((sum, i) => sum + (Number(subj.scores?.[i.id]) || 0), 0); }
-
-        function updateCurrentSubjectField(field, value) { const list = loadSubjects(), idx = list.findIndex(s => s.id === getActiveSubjectId()); if (idx === -1) return; list[idx][field] = value; saveSubjects(list); if (field === 'painNrs') document.getElementById('subjPainValue').innerText = `${value} / 10`; if (field === 'name') renderSubjectRoster(); renderClinicalReport(false); }
-        function setItemScore(id, val) { const list = loadSubjects(), idx = list.findIndex(s => s.id === getActiveSubjectId()); if (idx === -1) return; list[idx].scores[id] = Number(val); saveSubjects(list); renderAssessmentItems(); updateScoreSummaryStrip(); renderClinicalReport(false); }
-        function resetAllScoresToZero() { const list = loadSubjects(), idx = list.findIndex(s => s.id === getActiveSubjectId()); if (idx === -1) return; list[idx].scores = createDefaultScores(0); saveSubjects(list); renderAssessmentItems(); updateScoreSummaryStrip(); renderClinicalReport(false); }
-        function applyClinicalPreset(type) { const list = loadSubjects(), idx = list.findIndex(s => s.id === getActiveSubjectId()); if (idx === -1) return; let scores = createDefaultScores(2); if (type === 'upper_cross') scores = { ...createDefaultScores(2), cervical_flex_posture: 1, cervical_rotation: 1, thoracic_extension: 1, thoracic_rotation: 1, scapular_upward_rot: 1, glenohumeral_ir: 1, glenohumeral_er_flex: 1, pushup_scapular_stab: 1 }; if (type === 'lower_cross') scores = { ...createDefaultScores(1), squat_alignment_depth: 1, single_leg_squat_knee: 1, ankle_dorsiflexion_lunge: 1 }; if (type === 'optimal') scores = { ...createDefaultScores(3), single_leg_squat_knee: 2, hip_abduction_trendelenburg: 2, ankle_dorsiflexion_lunge: 2 }; list[idx].scores = scores; list[idx].sessions = []; ensureSubjectSessions(list[idx]); saveSubjects(list); renderAssessmentItems(); updateScoreSummaryStrip(); renderClinicalReport(false); showToast('패턴이 적용되었습니다.', 'success'); }
-        function createNewSubject() { const list = loadSubjects(), id = 'subj-' + Date.now(); const s = ensureSubjectSessions({ id, name: `회원 ${list.length + 1}`, age: 30, gender: '남성', evalDate: new Date().toISOString().slice(0, 10), complaint: '', painNrs: 0, history: '', planWeeks: 8, currentSessionIndex: 0, scores: createDefaultScores(2), sessions: [] }); list.unshift(s); saveSubjects(list); setActiveSubjectId(id); syncWorkspaceUI(); }
-        function selectSubject(id) { setActiveSubjectId(id); syncWorkspaceUI(); }
-        function confirmDeleteCurrentSubject() { const list = loadSubjects(); if (list.length <= 1) return showToast('최소 1명의 회원은 유지되어야 합니다.', 'error'); pendingDeleteSubjectId = getCurrentSubject().id; document.getElementById('resetConfirmModal').classList.remove('hidden'); }
-        function closeDeleteConfirmModal() { pendingDeleteSubjectId = null; document.getElementById('resetConfirmModal').classList.add('hidden'); }
-        function executeDeleteCurrentSubject() { const list = loadSubjects().filter(s => s.id !== pendingDeleteSubjectId); saveSubjects(list); setActiveSubjectId(list[0].id); closeDeleteConfirmModal(); syncWorkspaceUI(); }
-        function updateMemberPlanWeeks(weeks) { const list = loadSubjects(), idx = list.findIndex(s => s.id === getActiveSubjectId()); if (idx === -1) return; list[idx].planWeeks = Number(weeks) || 8; list[idx].sessions = []; ensureSubjectSessions(list[idx]); saveSubjects(list); renderClinicalReport(false); renderPhotoWorkspace(); showToast(`${weeks}주 플랜(${weeks * 2}회차)이 구성되었습니다.`, 'success'); }
-        function saveCurrentPlanToMember() { const list = loadSubjects(), idx = list.findIndex(s => s.id === getActiveSubjectId()); if (idx === -1) return; ensureSubjectSessions(list[idx]); saveSubjects(list); showToast(`${list[idx].name} 회원의 ${list[idx].planWeeks}주 플랜이 저장되었습니다.`, 'success'); }
-
-        function selectSessionIndex(i) { const target = Math.max(0, Number(i) || 0); if (!isPaidLicensed() && target > TRIAL_MAX_SESSION_INDEX) { openExpiredNoticeModal(false, '체험판에서는 리포트 1회차까지만 열람할 수 있습니다. 2회차 이상은 정품 인증 후 이용하세요. 문의: rehebpro@gmail.com'); return; } const list = loadSubjects(), idx = list.findIndex(s => s.id === getActiveSubjectId()); if (idx === -1) return; const s = ensureSubjectSessions(list[idx]); s.currentSessionIndex = Math.min(s.sessions.length - 1, target); saveSubjects(list); renderClinicalReport(false); renderPhotoWorkspace(); }
-        function toggleSessionCompleted(checked) { const list = loadSubjects(), idx = list.findIndex(s => s.id === getActiveSubjectId()); if (idx === -1) return; const s = ensureSubjectSessions(list[idx]); s.sessions[s.currentSessionIndex].completed = Boolean(checked); saveSubjects(list); renderSessionSelector(s); }
-        function updateCurrentSessionMemo(val) { const list = loadSubjects(), idx = list.findIndex(s => s.id === getActiveSubjectId()); if (idx === -1) return; const s = ensureSubjectSessions(list[idx]); s.sessions[s.currentSessionIndex].memo = val; saveSubjects(list); }
-
-        function triggerSessionPhotoUpload() { document.getElementById('sessionPhotoFileInput').click(); }
-        function compressImageToDataUrl(file, maxW = 900, quality = 0.72) { return new Promise((resolve, reject) => { const r = new FileReader(); r.onload = ev => { const img = new Image(); img.onload = () => { const sc = Math.min(1, maxW / img.width), c = document.createElement('canvas'); c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); resolve(c.toDataURL('image/jpeg', quality)); }; img.onerror = reject; img.src = ev.target?.result; }; r.onerror = reject; r.readAsDataURL(file); }); }
-        async function handleSessionPhotoUpload(e) { const file = e.target.files?.[0]; if (!file) return; try { const dataUrl = await compressImageToDataUrl(file), angle = document.getElementById('photoAngleSelect')?.value || '자세 기록', list = loadSubjects(), idx = list.findIndex(s => s.id === getActiveSubjectId()); if (idx === -1) return; const s = ensureSubjectSessions(list[idx]), sess = s.sessions[s.currentSessionIndex]; sess.photos = sess.photos || []; sess.photos.push({ id: 'p-' + Date.now(), angle, createdAt: new Date().toLocaleDateString('ko-KR'), dataUrl }); saveSubjects(list); renderPhotoWorkspace(); showToast(`${sess.sessionNo}회차 사진이 저장되었습니다.`, 'success'); } catch (_) { showToast('사진 처리 중 오류가 발생했습니다.', 'error'); } e.target.value = ''; }
-        function deleteSessionPhoto(sessionIdx, photoId) { const list = loadSubjects(), idx = list.findIndex(s => s.id === getActiveSubjectId()); if (idx === -1) return; const s = ensureSubjectSessions(list[idx]), sess = s.sessions[sessionIdx]; if (!sess) return; sess.photos = (sess.photos || []).filter(p => p.id !== photoId); saveSubjects(list); renderPhotoWorkspace(); showToast('사진이 삭제되었습니다.', 'info'); }
-        function renderPhotoWorkspace() { const s = getCurrentSubject(), total = s.sessions.length, paid = isPaidLicensed(), sel = document.getElementById('photoSessionSelect'); if (sel) sel.innerHTML = s.sessions.map((sess, i) => `<option value="${i}" ${i===s.currentSessionIndex?'selected':''}>${sess.sessionNo}회차 (${sess.week}주 · ${(sess.photos||[]).length}장)${(!paid && i>0)?' [유료]':''}${i===total-1?' [최종]':''}</option>`).join(''); const cur = s.sessions[s.currentSessionIndex], photos = cur.photos || []; document.getElementById('currentSessionPhotoTitle').innerText = `${cur.sessionNo}회차 촬영 기록 (${cur.phase})`; document.getElementById('currentSessionPhotoCount').innerText = `${photos.length}장`; document.getElementById('currentSessionPhotoGrid').innerHTML = photos.length ? photos.map(p => `<div class="lux-subpanel rounded-xl overflow-hidden"><img src="${p.dataUrl}" alt="${escapeHtml(p.angle)}" class="w-full h-44 object-cover bg-slate-200" /><div class="p-2.5 flex items-center justify-between gap-2"><div><div class="font-bold text-slate-900">${escapeHtml(p.angle)}</div><div class="text-[10px] text-slate-500">${escapeHtml(p.createdAt)}</div></div><button type="button" onclick="deleteSessionPhoto(${s.currentSessionIndex},'${p.id}')" class="text-rose-600 text-[11px] font-semibold cursor-pointer">삭제</button></div></div>`).join('') : `<div class="col-span-full p-6 rounded-xl border border-dashed border-slate-300 text-center text-slate-500">아직 등록된 사진이 없습니다.</div>`; const allPhotos = []; s.sessions.forEach((sess, sIdx) => (sess.photos || []).forEach(p => allPhotos.push({ ...p, sessionNo: sess.sessionNo, week: sess.week, isFinal: sIdx === total - 1 }))); document.getElementById('finalCollageTitle').innerText = `최종 회차(${total}회차) 모아보기 · ${escapeHtml(s.name)} 회원`; document.getElementById('finalCollageSummary').innerText = `총 ${allPhotos.length}장 (${s.planWeeks}주 플랜)`; document.getElementById('finalCollageGrid').innerHTML = allPhotos.length ? allPhotos.map(p => `<div class="lux-card rounded-2xl overflow-hidden ${p.isFinal?'ring-2 ring-teal-500':''}"><img src="${p.dataUrl}" alt="${p.sessionNo}회차" class="w-full h-48 object-cover bg-slate-200" /><div class="p-3 space-y-1"><div class="flex items-center justify-between"><span class="text-xs font-extrabold text-[#0F2942]">${p.sessionNo}회차 (${p.week}주차)</span>${p.isFinal?'<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-teal-100 text-teal-800">최종 회차</span>':'<span class="text-[10px] text-slate-500">'+escapeHtml(p.createdAt)+'</span>'}</div><div class="text-xs text-slate-700 font-semibold">${escapeHtml(p.angle)}</div></div></div>`).join('') : `<div class="col-span-full p-8 rounded-2xl border border-dashed border-slate-300 text-center text-slate-500">회차별 사진을 남기면 최종 회차에서 전·후 진행 사진을 한눈에 모아볼 수 있습니다.</div>`; }
-
-        function analyzeBiomechanics(subj) { const scores = subj.scores || {}, totalScore = calculateTotalScore(subj), pct = Math.round((totalScore / 60) * 100), memoText = `${subj.complaint || ''} ${subj.history || ''}`.trim(), memoLower = memoText.toLowerCase(), nrs = Number(subj.painNrs || 0); const weighted = ASSESSMENT_ITEMS.map(item => { const hitMemo = item.tags.some(t => memoLower.includes(t.toLowerCase())), score = Number(scores[item.id] ?? 0); return { item, score, weight: hitMemo ? Math.min(score, 1) - 0.5 : score }; }); const lowItems = weighted.filter(x => x.weight <= 0.5).sort((a, b) => a.weight - b.weight).map(x => x.item); const targets = lowItems.length ? lowItems : ASSESSMENT_ITEMS.slice(0, 3); const pick = key => Array.from(new Set(targets.slice(0, 5).map(t => t[key]))).slice(0, 2); const protocol = [{ step: '1단계', items: pick('inhibit') }, { step: '2단계', items: pick('lengthen') }, { step: '3단계', items: pick('activate') }, { step: '4단계', items: pick('integrate') }]; const riskLabel = nrs >= 6 ? '주의 · 보호 우선' : lowItems.length >= 4 || pct < 70 ? '교정 필요' : '양호 · 통합'; const riskClass = nrs >= 6 ? 'bg-rose-100 text-rose-800' : lowItems.length >= 4 || pct < 70 ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'; return { totalScore, pct, memoText, lowItems, protocol, riskLabel, riskClass }; }
-        function renderSessionSelector(s) { const paid = isPaidLicensed(), doneCount = s.sessions.filter(x => x.completed).length; document.getElementById('sessionProgressBadge').innerText = `${s.currentSessionIndex + 1} / ${s.sessions.length}회차 (완료 ${doneCount}회)${paid ? '' : ' · 체험 1회차 제한'}`; document.getElementById('sessionCompletedCheck').checked = Boolean(s.sessions[s.currentSessionIndex]?.completed); document.getElementById('sessionMemoInput').value = s.sessions[s.currentSessionIndex]?.memo || ''; document.getElementById('sessionSelectorStrip').innerHTML = s.sessions.map((sess, i) => { const locked = !paid && i > TRIAL_MAX_SESSION_INDEX; return `<button type="button" onclick="selectSessionIndex(${i})" class="px-3 py-1.5 rounded-xl text-xs font-mono-num font-bold border shrink-0 cursor-pointer ${i===s.currentSessionIndex?'bg-[#0F2942] text-white border-[#0F2942]':locked?'bg-slate-100 text-slate-400 border-slate-200':sess.completed?'bg-teal-50 text-teal-800 border-teal-300':'bg-white text-slate-700 border-slate-200'}">${sess.sessionNo}회${locked?' 🔒':sess.completed?' ✓':''}</button>`; }).join(''); }
-
-        function renderClinicalReport(markGenerated = false, extraBadge = '') {
-            const s = getCurrentSubject(), a = analyzeBiomechanics(s), band = getScoreBandInfo(a.totalScore), paid = isPaidLicensed(), ctx = s.specialContext || { scenario: '장시간 좌식·모니터 업무', props: '폼롤러, 마사지볼, 미니밴드', notes: '' };
-            const rec = recommendTapingForSubject(s);
-            document.getElementById('tapingSafetyNotice').innerText = rec.safetyNote;
-            document.getElementById('recommendedTapingCards').innerHTML = rec.top3.map((r, i) => `<div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-between gap-2.5"><div class="space-y-1"><div class="flex items-center justify-between gap-1"><span class="text-[10px] font-mono-num font-bold px-2 py-0.5 rounded bg-[#0F2942] text-white">추천 ${i + 1}순위</span><span class="text-[10px] font-semibold px-2 py-0.5 rounded ${r.taping.badge}">${escapeHtml(r.taping.area)} · ${escapeHtml(r.taping.categoryLabel)}</span></div><div class="font-bold text-slate-900 pt-1">${escapeHtml(r.taping.title)}</div><div class="text-[11px] text-teal-800 font-medium">근거: ${escapeHtml(r.reasonText)}</div><div class="text-[11px] text-slate-500">텐션: ${escapeHtml(r.taping.tension)}</div></div><button type="button" onclick="focusTapingCard('${r.taping.id}')" class="w-full py-1.5 px-2.5 rounded-lg bg-white border border-slate-300 text-[11px] font-semibold text-slate-800 hover:bg-slate-100 cursor-pointer no-print">테이핑 가이드 보기 →</button></div>`).join('');
-
-            document.getElementById('planWeeksSelect').value = String(s.planWeeks || 8);
-            document.getElementById('specialScenarioSelect').value = ctx.scenario || '장시간 좌식·모니터 업무';
-            document.getElementById('specialPropsInput').value = ctx.props || '';
-            document.getElementById('specialNotesInput').value = ctx.notes || '';
-            ['specialScenarioSelect', 'specialPropsInput', 'specialNotesInput'].forEach(id => { const el = document.getElementById(id); if (el) el.disabled = !paid; });
-            if (paid && s.lastSpecialCare) renderSpecialAiBox(s.lastSpecialCare, ctx);
-            else if (!paid) document.getElementById('specialAiResultBox').innerHTML = `<div class="font-bold text-slate-900">특수상황 주·연관부위 교정 &amp; 소도구 케어 (유료 잠금)</div><p class="text-slate-500">정품 라이선스 인증 후 20항목 평가와 별개로 특수상황 신체정보 기반 주·연관부위 및 소도구 실행법을 이용할 수 있습니다. 문의: <strong>${INQUIRY_EMAIL}</strong></p>`;
-            syncAiStatusBadge();
-            renderSessionSelector(s);
-            document.getElementById('reportSubjectTitle').innerText = `${s.name} · 회원 상담 리포트`;
-            document.getElementById('reportSubjectMeta').innerText = `평가일 ${s.evalDate || '-'} · NRS ${s.painNrs ?? 0}/10 · 총점 ${a.totalScore}/60 (${a.pct}%) · ${band.label}`;
-            const badge = document.getElementById('reportRiskBadge'); badge.className = `inline-flex items-center px-3 py-1 rounded-full text-xs font-bold shrink-0 ${a.riskClass}`; badge.innerText = a.riskLabel;
-            if (markGenerated) document.getElementById('reportGeneratedBadge').innerText = `갱신됨 (${new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })})${extraBadge}`;
-            document.getElementById('biomechanicalFindingsBox').innerHTML = `<div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1"><div class="font-bold text-slate-900">점수 해석 · 1장 요약</div><div class="text-slate-700">${escapeHtml(band.desc)}</div><div>${a.memoText ? `특이사항: <strong>${escapeHtml(a.memoText)}</strong>` : '입력된 특이사항 없음'}</div><div class="text-slate-500">취약 항목 ${a.lowItems.length}건 · 추천 테이핑 1순위: ${escapeHtml(rec.top3[0]?.taping?.title || '-')}</div></div>`;
-            document.getElementById('retentionPlanBox').innerHTML = `<div class="font-bold text-teal-950">저장된 플랜: ${s.planWeeks}주 플랜 (총 ${s.sessions.length}회차)</div><div class="text-teal-900/90">현재 ${s.currentSessionIndex + 1}회차(${s.sessions[s.currentSessionIndex].week}주차) 운동 처방 반영 중</div>`;
-            const curSess = s.sessions[s.currentSessionIndex];
-            document.getElementById('sessionExerciseHeading').innerText = `${curSess.sessionNo}회차 맞춤 교정운동 (${curSess.week}주차 · ${curSess.phase})`;
-            let seq = 0;
-            document.getElementById('correctiveProtocolBox').innerHTML = curSess.exercises.map((ex, idx) => { const d = PRESCRIPTION_GUIDES[ex] || { howTo: ex, cue: '정렬 유지', caution: '통증 시 중단', videoUrl: 'https://www.youtube.com/watch?v=9Y11Kc0E0og' }, id = `ex-${++seq}`; return `<div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2"><div class="flex justify-between items-center gap-2"><span class="text-[10px] font-mono-num font-bold px-2 py-0.5 rounded bg-[#0F2942] text-white">SLOT ${idx + 1}</span><div class="flex gap-1 no-print"><button type="button" onclick="toggleGuideDrawer('${id}')" class="px-2 py-0.5 text-[11px] rounded bg-white border cursor-pointer">실행방법</button><a href="${escapeHtml(d.videoUrl)}" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 text-[11px] rounded bg-teal-700 text-white">▶ 영상</a></div></div><div class="font-bold text-slate-900">${escapeHtml(ex)}</div><div id="${id}" class="rx-guide-panel pt-2 border-t border-slate-200 text-[11px] text-slate-600 space-y-1"><div><strong>실행:</strong> ${escapeHtml(d.howTo)}</div><div><strong>큐:</strong> ${escapeHtml(d.cue)}</div><div><strong>주의:</strong> ${escapeHtml(d.caution)}</div></div></div>`; }).join('');
-        }
-
-        function setTapingCategory(cat) { currentTapingCategory = cat; document.querySelectorAll('.tcat-btn').forEach(btn => btn.className = btn.dataset.tcat === cat ? 'tcat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#0F2942] text-white cursor-pointer shrink-0' : 'tcat-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 cursor-pointer shrink-0'); renderTapingLibrary(); }
-        function setTapingArea(area) { currentTapingArea = area; document.querySelectorAll('.tarea-btn').forEach(btn => btn.className = btn.dataset.tarea === area ? 'tarea-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-teal-700 text-white cursor-pointer shrink-0' : 'tarea-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 cursor-pointer shrink-0'); renderTapingLibrary(); }
-        function renderTapingLibrary() {
-            const rec = recommendTapingForSubject(getCurrentSubject()), rankMap = new Map(rec.ranked.map((r, i) => [r.taping.id, { rank: i + 1, reason: r.reasonText, weight: r.weight }]));
-            const sortBtn = document.getElementById('tapingSortModeBtn');
-            if (sortBtn) { sortBtn.innerText = tapingSortRecommended ? '정렬: 회원 맞춤 추천순' : '정렬: 기본 도감순'; sortBtn.className = tapingSortRecommended ? 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-teal-700 text-white cursor-pointer' : 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-200 text-slate-800 cursor-pointer'; }
-            document.getElementById('tapingRecommendedHint').innerText = `1순위 추천: ${rec.top3[0]?.taping?.title || '-'}`;
-            let list = TAPING_LIBRARY.filter(t => (currentTapingCategory === 'ALL' || t.category === currentTapingCategory) && (currentTapingArea === 'ALL' || t.area === currentTapingArea));
-            if (tapingSortRecommended) list = [...list].sort((a, b) => (rankMap.get(b.id)?.weight || 0) - (rankMap.get(a.id)?.weight || 0));
-            document.getElementById('tapingLibraryGrid').innerHTML = list.map(t => {
-                const info = rankMap.get(t.id), isTop3 = info && info.rank <= 3, isFocus = highlightedTapingId === t.id;
-                return `<div class="lux-card rounded-2xl p-4 flex flex-col justify-between gap-3 ${isFocus ? 'ring-2 ring-teal-500 bg-teal-50/20' : ''}"><div class="space-y-2"><div class="flex items-center justify-between gap-1.5 flex-wrap"><div class="flex items-center gap-1.5"><span class="text-[11px] font-bold px-2 py-0.5 rounded bg-[#0F2942] text-white">${escapeHtml(t.area)}</span><span class="text-[10px] font-semibold px-2 py-0.5 rounded ${t.badge}">${escapeHtml(t.categoryLabel)}</span></div>${isTop3 ? `<span class="text-[10px] font-mono-num font-bold px-2 py-0.5 rounded bg-teal-100 text-teal-900">추천 ${info.rank}위</span>` : ''}</div><h3 class="text-sm font-extrabold text-slate-900">${escapeHtml(t.title)}</h3><div class="text-[11px] text-teal-800 font-medium">${escapeHtml(info?.reason || '')}</div><div class="lux-subpanel rounded-xl p-3 space-y-1 text-[11px]"><div><strong>시작지점:</strong> ${escapeHtml(t.startPoint)}</div><div><strong class="text-teal-800">텐션정도:</strong> ${escapeHtml(t.tension)}</div><div><strong>마감지점:</strong> ${escapeHtml(t.endPoint)}</div></div><div class="text-[11px] text-slate-600"><strong>큐:</strong> ${escapeHtml(t.cue)} · <span class="text-rose-700">${escapeHtml(t.caution)}</span></div></div><a href="${escapeHtml(t.videoUrl)}" target="_blank" rel="noopener noreferrer" class="touch-btn w-full py-2 px-3 rounded-xl bg-[#0F2942] text-white text-xs font-semibold flex items-center justify-center gap-1.5"><i data-lucide="play-circle" class="w-4 h-4 text-teal-400"></i><span>시연 영상 보기</span></a></div>`;
+        function renderAssessment() {
+            const subj = getSubject();
+            const total = Object.values(subj.scores).reduce((a, b) => a + Number(b || 0), 0);
+            document.getElementById('totalScoreBadge').textContent = total + ' / 60점';
+            document.getElementById('assessmentItemsContainer').innerHTML = ASSESSMENT_ITEMS.map(item => {
+                const cur = subj.scores[item.id] ?? 1;
+                return `<div class="lux-card rounded-xl p-3 flex items-center justify-between gap-2">
+                    <div><div class="text-[10px] font-mono-num text-slate-400">${item.id}</div><div class="text-xs font-bold text-slate-800">${item.name}</div></div>
+                    <div class="flex gap-1">${[0,1,2,3].map(v => `<button type="button" onclick="setScore('${item.id}',${v})" class="w-7 h-7 rounded-lg text-xs font-mono-num font-bold cursor-pointer ${cur===v?'bg-[#0F2942] text-white':'bg-slate-100 text-slate-600'}">${v}</button>`).join('')}</div>
+                </div>`;
             }).join('');
-            lucide.createIcons();
         }
-        function copyMemberSummary() { const s = getCurrentSubject(), a = analyzeBiomechanics(s), band = getScoreBandInfo(a.totalScore), rec = recommendTapingForSubject(s); const txt = `[${s.name} · ${s.planWeeks}주 플랜 ${s.currentSessionIndex + 1}/${s.sessions.length}회차]\n점수: ${a.totalScore}/60 (${band.label}) · NRS ${s.painNrs}/10\n추천 테이핑: ${rec.top3.map((r, i) => `${i+1}순위 ${r.taping.title}`).join(', ')}\n회차 운동: ${s.sessions[s.currentSessionIndex].exercises.join(', ')}`; navigator.clipboard?.writeText(txt).then(() => showToast('요약이 복사되었습니다.', 'success')); }
-        function setRegionFilter(region) { currentRegionFilter = region; document.querySelectorAll('.region-tab').forEach(btn => btn.className = btn.dataset.region === region ? 'region-tab px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#0F2942] text-white cursor-pointer shrink-0' : 'region-tab px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 cursor-pointer shrink-0'); renderAssessmentItems(); }
-        function renderSubjectRoster() { const list = loadSubjects(), activeId = getActiveSubjectId(); document.getElementById('subjectListContainer').innerHTML = list.map(s => `<button type="button" onclick="selectSubject('${s.id}')" class="touch-btn w-full text-left px-3 py-2 rounded-xl border flex justify-between items-center cursor-pointer ${s.id===activeId?'bg-[#0F2942] text-white border-[#0F2942]':'bg-white text-slate-700 border-slate-200'}"><span class="text-xs font-bold truncate">${escapeHtml(s.name)}</span><span class="text-[11px] font-mono-num">${s.planWeeks}주 · ${calculateTotalScore(s)}점</span></button>`).join(''); }
-        function renderSubjectForm() { const s = getCurrentSubject(); document.getElementById('subjName').value = s.name || ''; document.getElementById('subjAge').value = s.age ?? ''; document.getElementById('subjGender').value = s.gender || '남성'; document.getElementById('subjDate').value = s.evalDate || new Date().toISOString().slice(0, 10); document.getElementById('subjComplaint').value = s.complaint || ''; document.getElementById('subjPain').value = s.painNrs ?? 0; document.getElementById('subjPainValue').innerText = `${s.painNrs ?? 0} / 10`; document.getElementById('subjHistory').value = s.history || ''; }
-        function renderAssessmentItems() { const s = getCurrentSubject(), scores = s.scores || {}, items = currentRegionFilter === 'ALL' ? ASSESSMENT_ITEMS : ASSESSMENT_ITEMS.filter(i => i.region === currentRegionFilter); document.getElementById('assessmentItemsContainer').innerHTML = items.map(item => { const val = Number(scores[item.id] ?? 0); return `<div class="lux-card rounded-xl p-3"><div class="flex justify-between gap-2"><div><span class="text-[10px] font-mono-num font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">${item.code}</span><span class="text-[10px] font-semibold text-teal-700 ml-1">${item.regionLabel}</span><h4 class="text-xs font-bold text-slate-900 mt-0.5">${item.name}</h4><p class="text-[10px] text-slate-500 mt-0.5">${escapeHtml(SCORE_GUIDE[val] || '')}</p></div><span class="text-[11px] font-mono-num font-bold px-2 py-0.5 rounded bg-slate-100 h-fit">${val}점</span></div><div class="grid grid-cols-4 gap-1.5 mt-2">${[0,1,2,3].map(n => `<button type="button" onclick="setItemScore('${item.id}',${n})" class="touch-btn py-1.5 rounded-lg text-xs font-mono-num font-bold border cursor-pointer ${val===n?'bg-[#0F2942] text-white border-[#0F2942]':'bg-slate-50 text-slate-700 border-slate-200'}">${n}</button>`).join('')}</div></div>`; }).join(''); }
-        function updateScoreSummaryStrip() { const s = getCurrentSubject(), total = calculateTotalScore(s), pct = Math.round((total / 60) * 100), band = getScoreBandInfo(total); document.getElementById('totalScoreDisplay').innerText = String(total); document.getElementById('scorePercentBadge').innerText = `${pct}%`; const gb = document.getElementById('scoreGradeBadge'); if (gb) { gb.innerText = band.label; gb.className = `text-xs font-bold px-2.5 py-0.5 rounded border ${band.cls}`; } const mt = document.getElementById('scoreMeaningText'); if (mt) mt.innerText = band.desc; renderSubjectRoster(); }
-        function toggleGuideDrawer(id) { document.getElementById(id)?.classList.toggle('hidden'); }
-        function toggleAllGuides(show) { document.querySelectorAll('.rx-guide-panel').forEach(el => el.classList.toggle('hidden', !show)); }
-        function generateClinicalAnalysis(showBadgeNotice = false) { const st = getLicenseValidity(); const extra = !st.valid ? ` · 체험판(1회차 제한 · ${ensureDemoStartTimestamp() ? getDemoStatus().remainingHours : 48}시간)` : ''; renderClinicalReport(true, extra); if (showBadgeNotice) showToast(st.valid ? '상담 리포트·추천 테이핑·회차 운동이 갱신되었습니다.' : '체험판: 1회차 리포트 및 추천 테이핑이 갱신되었습니다.', 'success'); }
-        function syncWorkspaceUI() { syncAllLicenseUI(); renderSubjectRoster(); renderSubjectForm(); renderAssessmentItems(); updateScoreSummaryStrip(); renderClinicalReport(false); renderTapingLibrary(); renderPhotoWorkspace(); lucide.createIcons(); }
-        function enterWorkspace(targetPage = 'eval') { const st = getLicenseValidity(); if (!st.valid) ensureDemoStartTimestamp(); document.getElementById('landingPage').classList.add('hidden'); document.getElementById('workspacePage').classList.remove('hidden'); switchWorkspacePage(targetPage); syncWorkspaceUI(); }
-        function backToLanding() { document.getElementById('workspacePage').classList.add('hidden'); document.getElementById('landingPage').classList.remove('hidden'); syncAllLicenseUI(); lucide.createIcons(); }
-        function printClinicalReport() { toggleAllGuides(true); renderClinicalReport(true); window.print(); }
-
-        document.addEventListener('DOMContentLoaded', () => { detectDeviceMode(); window.addEventListener('resize', detectDeviceMode); syncBusinessRegDisplay(); const c = getTermsConsent(); if (c?.agreed && document.getElementById('landingTermsAgreeCheck')) document.getElementById('landingTermsAgreeCheck').checked = true; loadSubjects(); getLicenseData(); hydrateLicenseFromIndexedDB(); syncAllLicenseUI(); lucide.createIcons(); setInterval(syncAllLicenseUI, 60000); });
+        function renderReport() {
+            const subj = getSubject();
+            const ranked = [...TAPING_LIBRARY].sort((a, b) => scoreTaping(b, subj) - scoreTaping(a, subj));
+            document.getElementById('recommendedTapingCards').innerHTML = ranked.slice(0, 3).map((t, i) => `
+                <div class="p-3.5 rounded-xl border border-teal-200 bg-teal-50/40 space-y-1.5">
+                    <div class="flex justify-between"><span class="font-bold text-teal-900">#${i+1} ${t.title}</span><span class="text-[10px] font-mono-num text-teal-700">${t.items.join('·')}</span></div>
+                    <div class="text-slate-700">시작: ${t.start} → 끝: ${t.end}</div>
+                    <a href="${t.videoUrl}" target="_blank" rel="noopener" class="inline-block text-teal-700 underline font-semibold">시연 영상 보기 →</a>
+                </div>`).join('');
+            const low = ASSESSMENT_ITEMS.filter(x => (subj.scores[x.id] ?? 2) <= 1).map(x => `${x.id}(${x.name})`).join(', ') || '특이 저하 없음';
+            document.getElementById('biomechanicalFindingsBox').innerHTML = `<p><strong>우선 보완 항목:</strong> ${low}</p><p><strong>공통 테이핑 기준:</strong> ${COMMON_SAFETY_CUE}</p>`;
+        }
+        function renderTaping() {
+            const subj = getSubject();
+            const list = TAPING_LIBRARY.filter(t => state.tapingCategory === 'ALL' || t.category === state.tapingCategory)
+                .sort((a, b) => scoreTaping(b, subj) - scoreTaping(a, subj));
+            document.getElementById('tapingLibraryGrid').innerHTML = list.map(t => `
+                <article class="lux-card rounded-2xl p-4 space-y-2">
+                    <div class="flex items-start justify-between gap-2">
+                        <h3 class="font-bold text-slate-900">${t.id} · ${t.title}</h3>
+                        <span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-teal-50 text-teal-800 border border-teal-200 shrink-0">${t.matchNote}</span>
+                    </div>
+                    <div class="text-slate-700 space-y-0.5">
+                        <div><strong>시작:</strong> ${t.start}</div>
+                        <div><strong>끝:</strong> ${t.end}</div>
+                        <div><strong>당김 기준:</strong> ${t.tension}</div>
+                    </div>
+                    <p class="text-[11px] text-slate-500 bg-slate-50 p-2 rounded-lg border border-slate-200">${COMMON_SAFETY_CUE}</p>
+                    <a href="${t.videoUrl}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-teal-700 font-semibold underline">영상: ${t.videoTitle}</a>
+                </article>`).join('');
+        }
+        function renderAll() { renderSubjects(); renderAssessment(); renderReport(); renderTaping(); if (window.lucide) lucide.createIcons(); }
+        loadState(); renderAll();
     </script>
 </body>
 </html>
